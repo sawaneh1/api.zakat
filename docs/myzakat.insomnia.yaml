@@ -1,0 +1,747 @@
+_type: export
+__export_format: 4
+__export_date: "2026-07-15T00:00:00.000Z"
+__export_source: "myzakat.hand-authored:v1"
+resources:
+  # ----------------------------------------------------------------------------
+  # Workspace
+  # ----------------------------------------------------------------------------
+  - _id: wrk_myzakat
+    _type: workspace
+    name: MyZakat API
+    description: >
+      Full API test collection. Import, then:
+      1. Run "Auth > Login (admin)" and copy the token into the Base Environment
+         `admin_token`.  Do the same with "Login (seeker)" -> `seeker_token`
+         and "Login (donor)" -> `token`.
+      2. Many requests read ids from the environment (campaign_id, mosque_id,
+         nisab_id, donation_id, user_id). Run the "list"/"create" request first,
+         then paste the id you want into the environment.
+      Demo accounts (seeded, local only): admin@myzakat.test / seeker@myzakat.test
+      / donor@myzakat.test — all password "password".
+
+  # ----------------------------------------------------------------------------
+  # Base environment
+  # ----------------------------------------------------------------------------
+  - _id: env_base
+    _type: environment
+    parentId: wrk_myzakat
+    name: Base Environment
+    data:
+      base_url: http://127.0.0.1:8000/api/v1
+      token: ""
+      seeker_token: ""
+      admin_token: ""
+      campaign_id: ""
+      mosque_id: ""
+      nisab_id: ""
+      donation_id: ""
+      user_id: ""
+    metaSortKey: 0
+
+  # ============================================================================
+  # 1. AUTH
+  # ============================================================================
+  - _id: fld_auth
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 1. Auth
+    metaSortKey: 100
+
+  - _id: req_register
+    _type: request
+    parentId: fld_auth
+    name: Register (donor)
+    method: POST
+    url: "{{ _.base_url }}/auth/register"
+    metaSortKey: 101
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "name": "Amadou Jallow",
+          "email": "amadou@example.com",
+          "phone": "+2203001234",
+          "password": "password123",
+          "password_confirmation": "password123",
+          "role": "donor"
+        }
+
+  - _id: req_login_donor
+    _type: request
+    parentId: fld_auth
+    name: Login (donor) -> copy token to env.token
+    method: POST
+    url: "{{ _.base_url }}/auth/login"
+    metaSortKey: 102
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "email": "donor@myzakat.test",
+          "password": "password"
+        }
+
+  - _id: req_login_seeker
+    _type: request
+    parentId: fld_auth
+    name: Login (seeker) -> copy token to env.seeker_token
+    method: POST
+    url: "{{ _.base_url }}/auth/login"
+    metaSortKey: 103
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "email": "seeker@myzakat.test",
+          "password": "password"
+        }
+
+  - _id: req_login_admin
+    _type: request
+    parentId: fld_auth
+    name: Login (admin) -> copy token to env.admin_token
+    method: POST
+    url: "{{ _.base_url }}/auth/login"
+    metaSortKey: 104
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "email": "admin@myzakat.test",
+          "password": "password"
+        }
+
+  - _id: req_me
+    _type: request
+    parentId: fld_auth
+    name: Me
+    method: GET
+    url: "{{ _.base_url }}/auth/me"
+    metaSortKey: 105
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_logout
+    _type: request
+    parentId: fld_auth
+    name: Logout
+    method: POST
+    url: "{{ _.base_url }}/auth/logout"
+    metaSortKey: 106
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_forgot
+    _type: request
+    parentId: fld_auth
+    name: Forgot password
+    method: POST
+    url: "{{ _.base_url }}/auth/forgot-password"
+    metaSortKey: 107
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        { "email": "donor@myzakat.test" }
+
+  - _id: req_reset
+    _type: request
+    parentId: fld_auth
+    name: Reset password (needs emailed token)
+    method: POST
+    url: "{{ _.base_url }}/auth/reset-password"
+    metaSortKey: 108
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "token": "PASTE_TOKEN_FROM_EMAIL_LOG",
+          "email": "donor@myzakat.test",
+          "password": "new-password123",
+          "password_confirmation": "new-password123"
+        }
+
+  - _id: req_verify_send
+    _type: request
+    parentId: fld_auth
+    name: Resend email verification
+    method: POST
+    url: "{{ _.base_url }}/auth/email/verification-notification"
+    metaSortKey: 109
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  # ============================================================================
+  # 2. ZAKAT
+  # ============================================================================
+  - _id: fld_zakat
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 2. Zakat
+    metaSortKey: 200
+
+  - _id: req_nisab_current
+    _type: request
+    parentId: fld_zakat
+    name: Nisab current (public)
+    method: GET
+    url: "{{ _.base_url }}/zakat/nisab-current?currency=GMD"
+    metaSortKey: 201
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_calc_cash
+    _type: request
+    parentId: fld_zakat
+    name: Calculate — guest, cash only
+    method: POST
+    url: "{{ _.base_url }}/zakat/calculate"
+    metaSortKey: 202
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "currency": "GMD",
+          "cash_amount": 50000,
+          "debts_amount": 1000,
+          "guest_name": "Guest Giver"
+        }
+
+  - _id: req_calc_all
+    _type: request
+    parentId: fld_zakat
+    name: Calculate — farmer + trader (all categories)
+    method: POST
+    url: "{{ _.base_url }}/zakat/calculate"
+    metaSortKey: 203
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "currency": "GMD",
+          "cash_amount": 50000,
+          "gold_grams": 20,
+          "silver_grams": 100,
+          "investments_amount": 15000,
+          "business_assets_amount": 30000,
+          "debts_amount": 5000,
+          "agriculture": [
+            { "crop": "Rice", "harvest_value": 20000, "irrigation": "natural", "quantity_kg": 800 },
+            { "crop": "Groundnut", "harvest_value": 12000, "irrigation": "artificial", "quantity_kg": 700 }
+          ],
+          "livestock": {
+            "camels": 30, "camel_value": 45000,
+            "cattle": 40, "cattle_value": 25000,
+            "sheep": 40, "sheep_value": 5000
+          }
+        }
+
+  - _id: req_calc_livestock
+    _type: request
+    parentId: fld_zakat
+    name: Calculate — livestock in-kind only (no cash value)
+    method: POST
+    url: "{{ _.base_url }}/zakat/calculate"
+    metaSortKey: 204
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "livestock": { "cattle": 40, "sheep": 200, "camels": 5 }
+        }
+
+  - _id: req_calc_history
+    _type: request
+    parentId: fld_zakat
+    name: My calculation history (auth)
+    method: GET
+    url: "{{ _.base_url }}/zakat/calculations/history"
+    metaSortKey: 205
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  # ============================================================================
+  # 3. DONATIONS
+  # ============================================================================
+  - _id: fld_don
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 3. Donations
+    metaSortKey: 300
+
+  - _id: req_don_general
+    _type: request
+    parentId: fld_don
+    name: Initiate — guest sadaqah to general fund
+    method: POST
+    url: "{{ _.base_url }}/donations/initiate"
+    metaSortKey: 301
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "donation_type": "sadaqah",
+          "recipient_type": "general_fund",
+          "amount": 250,
+          "payment_method": "qmoney",
+          "guest_name": "Fatou"
+        }
+
+  - _id: req_don_council
+    _type: request
+    parentId: fld_don
+    name: Initiate — zakat to the Council
+    method: POST
+    url: "{{ _.base_url }}/donations/initiate"
+    metaSortKey: 302
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "donation_type": "zakat",
+          "recipient_type": "council",
+          "amount": 1225,
+          "payment_method": "qmoney"
+        }
+
+  - _id: req_don_mosque
+    _type: request
+    parentId: fld_don
+    name: Initiate — directed to a MOSQUE CAMPAIGN (updates raised_amount)
+    method: POST
+    url: "{{ _.base_url }}/donations/initiate"
+    metaSortKey: 303
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "donation_type": "sadaqah",
+          "recipient_type": "mosque_campaign",
+          "campaign_id": "{{ _.campaign_id }}",
+          "amount": 1000,
+          "payment_method": "wave",
+          "guest_name": "Ousman"
+        }
+
+  - _id: req_don_anon
+    _type: request
+    parentId: fld_don
+    name: Initiate — anonymous (name never stored)
+    method: POST
+    url: "{{ _.base_url }}/donations/initiate"
+    metaSortKey: 304
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "donation_type": "sadaqah",
+          "recipient_type": "general_fund",
+          "amount": 500,
+          "payment_method": "afromoney",
+          "is_anonymous": true,
+          "guest_name": "should be ignored"
+        }
+
+  - _id: req_don_split
+    _type: request
+    parentId: fld_don
+    name: Initiate — split (council + mosque campaign)
+    method: POST
+    url: "{{ _.base_url }}/donations/initiate"
+    metaSortKey: 305
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "donation_type": "sadaqah",
+          "recipient_type": "split",
+          "amount": 1000,
+          "payment_method": "card",
+          "splits": [
+            { "target_type": "council", "amount": 400 },
+            { "target_type": "mosque_campaign", "target_id": "{{ _.campaign_id }}", "amount": 600 }
+          ]
+        }
+
+  - _id: req_don_confirm
+    _type: request
+    parentId: fld_don
+    name: Confirm (payment webhook) — set env.donation_id first
+    method: POST
+    url: "{{ _.base_url }}/donations/{{ _.donation_id }}/confirm"
+    metaSortKey: 306
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        { "reference": "MANUAL-REF-123" }
+
+  - _id: req_don_history
+    _type: request
+    parentId: fld_don
+    name: My donation history (auth)
+    method: GET
+    url: "{{ _.base_url }}/donations/history"
+    metaSortKey: 307
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_don_receipt
+    _type: request
+    parentId: fld_don
+    name: Receipt — paste the signed receipt_url from an initiate response
+    method: GET
+    url: "{{ _.base_url }}/donations/{{ _.donation_id }}/receipt"
+    metaSortKey: 308
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    description: >
+      Guests must use the full signed receipt_url returned by the initiate
+      response (it carries ?signature=...). Authenticated owners can hit this
+      route with their bearer token instead.
+
+  # ============================================================================
+  # 4. CAMPAIGNS
+  # ============================================================================
+  - _id: fld_camp
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 4. Campaigns
+    metaSortKey: 400
+
+  - _id: req_camp_list
+    _type: request
+    parentId: fld_camp
+    name: List active campaigns (public)
+    method: GET
+    url: "{{ _.base_url }}/campaigns"
+    metaSortKey: 401
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_camp_show
+    _type: request
+    parentId: fld_camp
+    name: Show campaign
+    method: GET
+    url: "{{ _.base_url }}/campaigns/{{ _.campaign_id }}"
+    metaSortKey: 402
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_camp_create
+    _type: request
+    parentId: fld_camp
+    name: Create campaign (seeker token) -> copy id to env.campaign_id
+    method: POST
+    url: "{{ _.base_url }}/campaigns"
+    metaSortKey: 403
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.seeker_token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "type": "individual",
+          "title": "Medical help for Musa",
+          "description": "Surgery costs for a road accident.",
+          "category": "medical",
+          "goal_amount": 50000,
+          "is_urgent": true,
+          "accepts_zakat": true
+        }
+
+  - _id: req_camp_update
+    _type: request
+    parentId: fld_camp
+    name: Update campaign (owner)
+    method: PATCH
+    url: "{{ _.base_url }}/campaigns/{{ _.campaign_id }}"
+    metaSortKey: 404
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.seeker_token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        { "title": "Medical help for Musa (updated)", "is_urgent": false }
+
+  # ============================================================================
+  # 5. MOSQUES
+  # ============================================================================
+  - _id: fld_mosque
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 5. Mosques
+    metaSortKey: 500
+
+  - _id: req_mosque_list
+    _type: request
+    parentId: fld_mosque
+    name: List verified mosques (public)
+    method: GET
+    url: "{{ _.base_url }}/mosques"
+    metaSortKey: 501
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_mosque_show
+    _type: request
+    parentId: fld_mosque
+    name: Show mosque
+    method: GET
+    url: "{{ _.base_url }}/mosques/{{ _.mosque_id }}"
+    metaSortKey: 502
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_mosque_register
+    _type: request
+    parentId: fld_mosque
+    name: Register mosque (auth) -> copy id to env.mosque_id
+    method: POST
+    url: "{{ _.base_url }}/mosques"
+    metaSortKey: 503
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "name": "Serrekunda Central Mosque",
+          "location": "Serrekunda",
+          "registration_doc_url": "https://example.com/registration.pdf"
+        }
+
+  # ============================================================================
+  # 6. INSTITUTIONS
+  # ============================================================================
+  - _id: fld_inst
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 6. Institutions
+    metaSortKey: 600
+
+  - _id: req_inst_list
+    _type: request
+    parentId: fld_inst
+    name: List institutions (public)
+    method: GET
+    url: "{{ _.base_url }}/institutions"
+    metaSortKey: 601
+    headers:
+      - { name: Accept, value: application/json }
+
+  # ============================================================================
+  # 7. ADMIN (super_admin only — use admin_token)
+  # ============================================================================
+  - _id: fld_admin
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 7. Admin
+    metaSortKey: 700
+
+  - _id: req_admin_nisab_list
+    _type: request
+    parentId: fld_admin
+    name: Nisab — list (history + pending) -> copy a pending id to env.nisab_id
+    method: GET
+    url: "{{ _.base_url }}/admin/nisab?currency=GMD"
+    metaSortKey: 701
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_nisab_create
+    _type: request
+    parentId: fld_admin
+    name: Nisab — create manual (goes active immediately)
+    method: POST
+    url: "{{ _.base_url }}/admin/nisab"
+    metaSortKey: 702
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "currency": "GMD",
+          "gold_price_per_gram": 4300,
+          "silver_price_per_gram": 53,
+          "nisab_gold_grams": 87.48,
+          "nisab_silver_grams": 612.36,
+          "zakat_rate_percent": 2.5
+        }
+
+  - _id: req_admin_nisab_approve
+    _type: request
+    parentId: fld_admin
+    name: Nisab — approve a pending_review row
+    method: POST
+    url: "{{ _.base_url }}/admin/nisab/{{ _.nisab_id }}/approve"
+    metaSortKey: 703
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_nisab_reject
+    _type: request
+    parentId: fld_admin
+    name: Nisab — reject a pending_review row
+    method: POST
+    url: "{{ _.base_url }}/admin/nisab/{{ _.nisab_id }}/reject"
+    metaSortKey: 704
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_camp_approve
+    _type: request
+    parentId: fld_admin
+    name: Campaign — approve
+    method: POST
+    url: "{{ _.base_url }}/admin/campaigns/{{ _.campaign_id }}/approve"
+    metaSortKey: 705
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_camp_reject
+    _type: request
+    parentId: fld_admin
+    name: Campaign — reject
+    method: POST
+    url: "{{ _.base_url }}/admin/campaigns/{{ _.campaign_id }}/reject"
+    metaSortKey: 706
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_mosque_verify
+    _type: request
+    parentId: fld_admin
+    name: Mosque — verify
+    method: POST
+    url: "{{ _.base_url }}/admin/mosques/{{ _.mosque_id }}/verify"
+    metaSortKey: 707
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_mosque_reject
+    _type: request
+    parentId: fld_admin
+    name: Mosque — reject
+    method: POST
+    url: "{{ _.base_url }}/admin/mosques/{{ _.mosque_id }}/reject"
+    metaSortKey: 708
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_users_list
+    _type: request
+    parentId: fld_admin
+    name: Users — list -> copy an id to env.user_id
+    method: GET
+    url: "{{ _.base_url }}/admin/users"
+    metaSortKey: 709
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_user_status
+    _type: request
+    parentId: fld_admin
+    name: Users — update role/status
+    method: PATCH
+    url: "{{ _.base_url }}/admin/users/{{ _.user_id }}/status"
+    metaSortKey: 710
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        { "role": "mosque_admin" }
+
+  - _id: req_admin_report_summary
+    _type: request
+    parentId: fld_admin
+    name: Reports — summary (by type / recipient / method)
+    method: GET
+    url: "{{ _.base_url }}/admin/reports/summary"
+    metaSortKey: 711
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_report_export
+    _type: request
+    parentId: fld_admin
+    name: Reports — export CSV
+    method: GET
+    url: "{{ _.base_url }}/admin/reports/export"
+    metaSortKey: 712
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }

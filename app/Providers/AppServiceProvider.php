@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\Campaign;
+use App\Models\Mosque;
+use App\Models\NisabRate;
+use App\Policies\CampaignPolicy;
+use App\Policies\MosquePolicy;
+use App\Policies\NisabPolicy;
+use App\Services\PriceFeeds\FakePriceFetcher;
+use App\Services\PriceFeeds\PriceFetcherInterface;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        // Resolve the gold/silver price feed by configured driver. Only the fake
+        // driver exists today; real drivers are added here without touching the
+        // job that consumes this contract.
+        $this->app->bind(PriceFetcherInterface::class, function () {
+            return match (config('zakat.price_feed.driver')) {
+                default => new FakePriceFetcher(),
+            };
+        });
+    }
+
+    public function boot(): void
+    {
+        Gate::policy(Campaign::class, CampaignPolicy::class);
+        Gate::policy(Mosque::class, MosquePolicy::class);
+        Gate::policy(NisabRate::class, NisabPolicy::class);
+
+        $this->configureRateLimiters();
+    }
+
+    /**
+     * Throttles for abuse-prone public endpoints. Keyed by authenticated user
+     * when present, otherwise by client IP.
+     */
+    private function configureRateLimiters(): void
+    {
+        // Credential-guessing / account-enumeration surface.
+        RateLimiter::for('auth', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+
+        // Guest Zakat calculations.
+        RateLimiter::for('calculations', fn (Request $request) => Limit::perMinute(30)->by(
+            $request->user()?->id ?: $request->ip()
+        ));
+
+        // Guest donation initiation.
+        RateLimiter::for('donations', fn (Request $request) => Limit::perMinute(15)->by(
+            $request->user()?->id ?: $request->ip()
+        ));
+    }
+}

@@ -1,0 +1,44 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\User;
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+
+class DatabaseSeeder extends Seeder
+{
+    use WithoutModelEvents;
+
+    public function run(): void
+    {
+        $this->call([
+            NisabRateSeeder::class,
+            InstitutionSeeder::class,
+        ]);
+
+        // Demo accounts for local API testing (Insomnia). NEVER seeded in
+        // production — these have well-known passwords.
+        if (! app()->environment('production')) {
+            $this->seedDemoAccounts();
+        }
+    }
+
+    private function seedDemoAccounts(): void
+    {
+        User::query()->updateOrCreate(
+            ['email' => 'admin@myzakat.test'],
+            ['name' => 'Demo Admin', 'password' => 'password', 'role' => User::ROLE_SUPER_ADMIN],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'seeker@myzakat.test'],
+            ['name' => 'Demo Seeker', 'password' => 'password', 'role' => User::ROLE_INDIVIDUAL_SEEKER],
+        );
+
+        User::query()->updateOrCreate(
+            ['email' => 'donor@myzakat.test'],
+            ['name' => 'Demo Donor', 'password' => 'password', 'role' => User::ROLE_DONOR],
+        );
+    }
+}
