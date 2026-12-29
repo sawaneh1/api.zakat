@@ -23,11 +23,34 @@ class ReportService
                 'completed_count' => Donation::completed()->count(),
                 'completed_amount' => (string) (Donation::completed()->sum('amount') ?? '0'),
             ],
+            'by_country' => $this->countryTotals(),
             'by_donation_type' => $this->groupedTotals('donation_type'),
             'by_recipient_type' => $this->groupedTotals('recipient_type'),
             'by_payment_method' => $this->groupedTotals('payment_method'),
             'by_day' => $this->dailyTotals(30),
         ];
+    }
+
+    /**
+     * One row per country and currency. Amounts in different currencies must
+     * never be added up, so the all-countries view should show these instead.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function countryTotals(): array
+    {
+        return Donation::completed()
+            ->selectRaw('country_code, currency, count(*) as count, sum(amount) as amount')
+            ->groupBy('country_code', 'currency')
+            ->orderBy('country_code')
+            ->get()
+            ->map(fn ($row) => [
+                'country_code' => $row->country_code,
+                'currency' => $row->currency,
+                'count' => (int) $row->count,
+                'amount' => (string) $row->amount,
+            ])
+            ->all();
     }
 
     /**
@@ -58,7 +81,7 @@ class ReportService
     {
         return Donation::completed()
             ->latest()
-            ->get(['id', 'donation_type', 'recipient_type', 'payment_method', 'amount', 'currency', 'created_at']);
+            ->get(['id', 'donation_type', 'recipient_type', 'payment_method', 'amount', 'currency', 'country_code', 'created_at']);
     }
 
     /**

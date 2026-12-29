@@ -19,7 +19,7 @@ class CollectionRequestResource extends JsonResource
         $viewer = $request->user() ?? auth('sanctum')->user();
         $private = $this->wasRecentlyCreated
             || ($viewer && (
-                $viewer->isSuperAdmin()
+                $viewer->administers($this->country_code)
                 || $viewer->id === $this->user_id
                 || ($viewer->organization_id && $viewer->organization_id === $this->organization_id)
             ));
@@ -27,6 +27,7 @@ class CollectionRequestResource extends JsonResource
 
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'organization' => $this->organization ? ['name' => $this->organization->name, 'slug' => $this->organization->slug] : null,
             'center' => $this->center ? ['id' => $this->center->id, 'name' => $this->center->name, 'address' => $this->center->address] : null,
             'payer_name' => $private ? ($this->payer?->name ?? $this->guest_name) : null,

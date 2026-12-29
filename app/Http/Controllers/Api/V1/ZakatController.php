@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Support\CurrentCountry;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\CalculateZakatRequest;
 use App\Http\Resources\NisabRateResource;
@@ -22,7 +23,7 @@ class ZakatController extends Controller
     /** Public: the active Nisab for a currency. */
     public function nisabCurrent(Request $request): NisabRateResource
     {
-        $currency = strtoupper($request->query('currency', config('zakat.default_currency', 'GMD')));
+        $currency = strtoupper($request->query('currency', app(CurrentCountry::class)->country()->currency));
 
         return new NisabRateResource($this->nisab->activeRateOrFail($currency));
     }

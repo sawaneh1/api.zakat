@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use App\Services\Payouts\Payee;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PayoutAccount extends Model
 {
-    use HasUuids;
+    use BelongsToCountry, HasUuids;
 
     public const METHOD_WAVE = 'wave';
     public const METHOD_AFRIMONEY = 'afrimoney';
@@ -69,5 +70,10 @@ class PayoutAccount extends Model
         }
 
         return trim(($this->bank_name ?? '').' •••• '.substr((string) $this->account_number, -4));
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return $this->payee()->countryCode();
     }
 }

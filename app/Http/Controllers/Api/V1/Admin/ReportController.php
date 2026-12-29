@@ -26,11 +26,11 @@ class ReportController extends Controller
 
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['id', 'donation_type', 'recipient_type', 'payment_method', 'amount', 'currency', 'created_at']);
+            fputcsv($out, ['id', 'donation_type', 'recipient_type', 'payment_method', 'amount', 'currency', 'country', 'created_at']);
             foreach ($rows as $row) {
                 fputcsv($out, [
                     $row->id, $row->donation_type, $row->recipient_type,
-                    $row->payment_method, $row->amount, $row->currency, $row->created_at,
+                    $row->payment_method, $row->amount, $row->currency, $row->country_code, $row->created_at,
                 ]);
             }
             fclose($out);

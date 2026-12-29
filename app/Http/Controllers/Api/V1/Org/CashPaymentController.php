@@ -35,7 +35,7 @@ class CashPaymentController extends Controller
         $user = $request->user();
         $query = CashPayment::query()->with('donation')->latest();
 
-        if ($user->isSuperAdmin()) {
+        if ($user->isAdmin()) {
             $query->when($request->filled('organization_id'),
                 fn ($q) => $q->where('organization_id', $request->query('organization_id')));
         } else {

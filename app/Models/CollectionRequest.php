@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CollectionRequest extends Model
 {
-    use HasFactory, HasUuids;
+    use BelongsToCountry, HasFactory, HasUuids;
 
     public const METHOD_PICKUP = 'pickup';
     public const METHOD_SELF_DELIVERY = 'self_delivery';
@@ -109,5 +110,10 @@ class CollectionRequest extends Model
     public function canTransitionTo(string $status): bool
     {
         return in_array($status, self::TRANSITIONS[$this->status] ?? [], true);
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return static::countryOf(Organization::class, $this->organization_id);
     }
 }

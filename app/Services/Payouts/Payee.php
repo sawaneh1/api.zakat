@@ -2,6 +2,8 @@
 
 namespace App\Services\Payouts;
 
+use App\Models\Concerns\CountryScope;
+use App\Models\Country;
 use App\Models\Mosque;
 use App\Models\Organization;
 use App\Models\User;
@@ -51,7 +53,18 @@ final readonly class Payee
 
     public function model(): ?Model
     {
-        return (self::MODELS[$this->type])::query()->find($this->id);
+        return (self::MODELS[$this->type])::query()->withoutGlobalScope(CountryScope::class)->find($this->id);
+    }
+
+    public function countryCode(): ?string
+    {
+        return $this->model()?->getAttribute('country_code');
+    }
+
+    /** Balances and payouts are always in the payee's own currency. */
+    public function currency(): string
+    {
+        return Country::query()->findOrFail($this->countryCode())->currency;
     }
 
     public function name(): string
@@ -64,7 +77,7 @@ final readonly class Payee
     /** Can this user manage the payee's payout accounts and request payouts? */
     public function isManagedBy(User $user): bool
     {
-        if ($user->isSuperAdmin()) {
+        if ($user->administers($this->countryCode())) {
             return true;
         }
 

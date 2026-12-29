@@ -16,6 +16,7 @@ class DonationResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             // Never leak a real name for anonymous donations. displayName()
             // returns "Anonymous" whenever is_anonymous is true.
             'donor_name' => $this->displayName(),
@@ -23,6 +24,9 @@ class DonationResource extends JsonResource
             'donation_type' => $this->donation_type,
             'recipient_type' => $this->recipient_type,
             'campaign_id' => $this->campaign_id,
+            'organization_id' => $this->organization_id,
+            // Null when the donor named no one, or the relation was not loaded.
+            'recipient_name' => $this->resource->relationLoaded('organization') ? $this->organization?->name : null,
             'zakat_calculation_id' => $this->zakat_calculation_id,
             'amount' => $this->amount,
             'currency' => $this->currency,

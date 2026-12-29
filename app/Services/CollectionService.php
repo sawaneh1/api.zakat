@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\ZakatCalculation;
 use App\Exceptions\DomainException;
 use App\Exceptions\InvalidCollectionTransitionException;
 use App\Models\CollectionPhoto;
@@ -40,6 +41,10 @@ class CollectionService
         }
 
         $this->guardCenter($data, $org);
+        if (! empty($data['zakat_calculation_id'])
+            && ! ZakatCalculation::query()->where('country_code', $org->country_code)->whereKey($data['zakat_calculation_id'])->exists()) {
+            throw new DomainException('That Zakat calculation belongs to another country.');
+        }
 
         return DB::transaction(function () use ($data, $payer, $org) {
             $collection = CollectionRequest::create([
@@ -264,7 +269,7 @@ class CollectionService
     {
         do {
             $reference = 'COL-'.strtoupper(Str::random(8));
-        } while (CollectionRequest::query()->where('reference', $reference)->exists());
+        } while (CollectionRequest::acrossCountries()->where('reference', $reference)->exists());
 
         return $reference;
     }

@@ -31,6 +31,7 @@ class CollectorService
             'password' => $data['password'],
             'role' => User::ROLE_COLLECTOR,
             'organization_id' => $organization->id,
+            'country_code' => $organization->country_code,
         ]);
 
         $this->audit->log('collector.registered', $collector, actor: $actor, organizationId: $organization->id);

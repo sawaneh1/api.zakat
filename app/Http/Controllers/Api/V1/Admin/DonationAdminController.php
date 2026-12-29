@@ -14,6 +14,7 @@ class DonationAdminController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $donations = Donation::query()
+            ->with('organization')
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
             ->when($request->filled('donation_type'), fn ($q) => $q->where('donation_type', $request->query('donation_type')))
             ->latest()

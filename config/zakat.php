@@ -4,6 +4,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Countries
+    |--------------------------------------------------------------------------
+    | Used when a guest does not say where they are, and what each country's
+    | payment provider supports. A country that is not listed here can take cash
+    | only, and its payouts are sent by hand. Jokoor works in The Gambia only.
+    */
+    'default_country' => env('ZAKAT_DEFAULT_COUNTRY', 'GM'),
+
+    'countries' => [
+        'GM' => [
+            'payment_methods' => ['qmoney', 'wave', 'afromoney', 'yoona', 'nafa_wallet', 'card', 'bank_transfer'],
+            'payout_provider' => 'jokoor',
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Default currency
     |--------------------------------------------------------------------------
     | Used when a request does not specify a currency for calculations or

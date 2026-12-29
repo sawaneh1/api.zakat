@@ -16,8 +16,8 @@ class RecordCashPaymentRequest extends FormRequest
         if (! $user) {
             return false;
         }
-        if ($user->isSuperAdmin()) {
-            return true;
+        if ($user->isAdmin()) {
+            return true; // the service only finds organizations in their country
         }
 
         return ($user->isOrgAdmin() || $user->isCollector())

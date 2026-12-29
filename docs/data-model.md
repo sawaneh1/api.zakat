@@ -30,7 +30,7 @@ erDiagram
 | email | string, unique, **nullable** | some users sign up by phone only |
 | phone | string, nullable | |
 | password | string (hashed), nullable | nullable for future OAuth |
-| role | string | `donor`, `mosque_admin`, `individual_seeker`, `org_admin`, `collector`, `super_admin` |
+| role | string | `donor`, `mosque_admin`, `individual_seeker`, `org_admin`, `collector`, `country_admin`, `super_admin` |
 | organization_id | uuid → organizations, nullable | set for `org_admin` / `collector` |
 | email_verified_at | timestamp, nullable | |
 
@@ -307,7 +307,7 @@ See [cash-payments.md](./cash-payments.md).
 
 | Enum | Values |
 |------|--------|
-| user.role | `donor`, `mosque_admin`, `individual_seeker`, `org_admin`, `collector`, `super_admin` |
+| user.role | `donor`, `mosque_admin`, `individual_seeker`, `org_admin`, `collector`, `country_admin`, `super_admin` |
 | organization.status | `pending`, `active`, `rejected`, `suspended` |
 | collection.method | `pickup`, `self_delivery` |
 | collection.status | `requested`, `scheduled`, `in_progress`, `collected`, `received`, `verified`, `distributed`, `cancelled` |

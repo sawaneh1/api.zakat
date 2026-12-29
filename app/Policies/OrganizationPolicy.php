@@ -16,7 +16,7 @@ class OrganizationPolicy
     /** Super admins, or the organization's own org_admin, may edit it. */
     public function update(User $user, Organization $organization): bool
     {
-        return $user->isSuperAdmin()
+        return $user->administers($organization->country_code)
             || ($user->isOrgAdmin() && $user->belongsToOrganization($organization->id));
     }
 

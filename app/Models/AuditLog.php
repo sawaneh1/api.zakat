@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\CountryScope;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,8 +18,13 @@ class AuditLog extends Model
     protected $fillable = [
         'user_id', 'actor_role', 'organization_id', 'action',
         'auditable_type', 'auditable_id', 'old_values', 'new_values',
-        'ip_address', 'user_agent',
+        'ip_address', 'user_agent', 'country_code',
     ];
+
+    protected static function booted(): void
+    {
+        static::addGlobalScope(new CountryScope);
+    }
 
     protected function casts(): array
     {

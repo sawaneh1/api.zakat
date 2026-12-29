@@ -13,6 +13,7 @@ class LedgerEntryResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'type' => $this->type,
             'amount' => $this->amount,
             'currency' => $this->currency,

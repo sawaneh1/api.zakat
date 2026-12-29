@@ -17,7 +17,10 @@ class UserAdminController extends Controller
 
     public function index(): AnonymousResourceCollection
     {
-        return UserResource::collection(User::query()->latest()->paginate(50));
+        return UserResource::collection(User::query()->inCurrentCountry()
+            // Country admins do not see the platform owner's account.
+            ->when(! request()->user()->isSuperAdmin(), fn ($q) => $q->whereNot('role', User::ROLE_SUPER_ADMIN))
+            ->latest()->paginate(50));
     }
 
     /** Update a user's role (the admin route middleware guards access). */

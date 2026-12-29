@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CurrentCountry;
 use App\Models\Donation;
 use App\Models\DonationSplit;
 use Illuminate\Foundation\Http\FormRequest;
@@ -30,7 +31,12 @@ class InitiateDonationRequest extends FormRequest
                 Donation::RECIPIENT_MOSQUE_CAMPAIGN,
                 Donation::RECIPIENT_SPLIT,
                 Donation::RECIPIENT_GENERAL_FUND,
+                Donation::RECIPIENT_ORGANIZATION,
             ])],
+            'organization_id' => [
+                Rule::requiredIf(fn () => $this->input('recipient_type') === Donation::RECIPIENT_ORGANIZATION),
+                'nullable', 'uuid',
+            ],
             'campaign_id' => [
                 Rule::requiredIf(fn () => in_array($this->input('recipient_type'), $campaignRecipients, true)),
                 'nullable', 'uuid', 'exists:campaigns,id',
@@ -67,7 +73,7 @@ class InitiateDonationRequest extends FormRequest
      */
     private function availablePaymentMethods(): array
     {
-        $all = ['qmoney', 'wave', 'afromoney', 'yoona', 'nafa_wallet', 'card', 'bank_transfer'];
+        $all = app(CurrentCountry::class)->country()->onlinePaymentMethods();
 
         if (config('zakat.payment_driver') === 'jokoor') {
             return array_values(array_intersect($all, (array) config('zakat.jokoor_methods', [])));

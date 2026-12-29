@@ -37,7 +37,7 @@ class PayoutService
             throw new AuthorizationException('You cannot request payouts for this beneficiary.');
         }
 
-        $currency = (string) config('zakat.default_currency', 'GMD');
+        $currency = $payee->currency();
         $minimum = (string) config('zakat.payouts.minimum_amount', '100.00');
 
         if (bccomp($amount, $minimum, 2) < 0) {

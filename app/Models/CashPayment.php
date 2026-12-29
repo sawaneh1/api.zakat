@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CashPayment extends Model
 {
-    use HasFactory, HasUuids;
+    use BelongsToCountry, HasFactory, HasUuids;
 
     protected $fillable = [
         'donation_id', 'organization_id', 'received_by', 'receipt_number',
@@ -37,5 +38,10 @@ class CashPayment extends Model
     public function receiver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'received_by');
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return static::countryOf(Organization::class, $this->organization_id);
     }
 }

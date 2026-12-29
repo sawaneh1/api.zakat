@@ -28,12 +28,15 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
+        // Phone numbers are not unique (two countries can share one), so every
+        // match is tried and the password decides whose account it is.
         $user = User::query()
             ->when($request->filled('email'), fn ($q) => $q->where('email', $request->input('email')))
             ->when($request->filled('phone'), fn ($q) => $q->where('phone', $request->input('phone')))
-            ->first();
+            ->oldest()->limit(5)->get()
+            ->first(fn (User $match) => $match->password && Hash::check($request->input('password'), $match->password));
 
-        if (! $user || ! $user->password || ! Hash::check($request->input('password'), $user->password)) {
+        if (! $user) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);

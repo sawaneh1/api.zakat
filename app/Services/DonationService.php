@@ -2,10 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Country;
+use App\Models\ZakatCalculation;
+use App\Support\CurrentCountry;
 use App\Exceptions\InvalidDonationException;
 use App\Models\Campaign;
 use App\Models\Donation;
 use App\Models\DonationSplit;
+use App\Models\Organization;
 use App\Models\User;
 use App\Services\PaymentGateways\PaymentGatewayFactory;
 use App\Services\PaymentGateways\PaymentResult;
@@ -28,6 +32,7 @@ class DonationService
         private readonly AuditLogger $audit,
         private readonly LedgerService $ledger,
         private readonly FeeCalculator $fees,
+        private readonly CurrentCountry $current,
     ) {
     }
 
@@ -40,6 +45,8 @@ class DonationService
      */
     public function initiate(array $data, ?User $user = null): Donation
     {
+        $data['country_code'] = $this->countryFor($data);
+        $this->guardCountry($data);
         $this->guardBusinessRules($data);
 
         $donation = DB::transaction(function () use ($data, $user) {
@@ -309,12 +316,52 @@ class DonationService
                 : null,
             'recipient_type' => $recipientType,
             'campaign_id' => $directsToCampaign ? ($data['campaign_id'] ?? null) : null,
+            'organization_id' => $recipientType === Donation::RECIPIENT_ORGANIZATION ? $data['organization_id'] : null,
             'amount' => $data['amount'],
-            'currency' => $data['currency'] ?? config('zakat.default_currency', 'GMD'),
+            'currency' => Country::query()->findOrFail($data['country_code'])->currency,
+            'country_code' => $data['country_code'],
             'payment_method' => $data['payment_method'],
             'status' => Donation::STATUS_PENDING,
             'is_recurring' => (bool) ($data['is_recurring'] ?? false),
         ];
+    }
+
+    /**
+     * Cash is given where the organization is; otherwise the current country.
+     * The platform owner has no current country, so a campaign decides for them.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function countryFor(array $data): string
+    {
+        return $data['country_code']
+            ?? $this->current->code()
+            ?? Campaign::query()->whereKey($data['campaign_id'] ?? null)->value('country_code')
+            ?? $this->current->codeOrDefault();
+    }
+
+    /**
+     * Money may only move inside one open country, in its own currency.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function guardCountry(array $data): void
+    {
+        $country = Country::query()->findOrFail($data['country_code']);
+
+        if (! $country->isOpen()) {
+            throw new InvalidDonationException("Giving in {$country->name} is not open yet.");
+        }
+        if (! empty($data['currency']) && $data['currency'] !== $country->currency) {
+            throw new InvalidDonationException("Donations in {$country->name} are made in {$country->currency}.");
+        }
+        if ($data['payment_method'] !== 'cash' && ! in_array($data['payment_method'], $country->onlinePaymentMethods(), true)) {
+            throw new InvalidDonationException("That payment method is not available in {$country->name}.");
+        }
+        if (! empty($data['zakat_calculation_id'])
+            && ! ZakatCalculation::query()->where('country_code', $country->code)->whereKey($data['zakat_calculation_id'])->exists()) {
+            throw new InvalidDonationException('That Zakat calculation belongs to another country.');
+        }
     }
 
     /**
@@ -338,8 +385,14 @@ class DonationService
             $this->guardCampaignRecipient($data, $type, $recipientType);
         }
 
+        if ($recipientType === Donation::RECIPIENT_ORGANIZATION
+            && ! Organization::query()->active()->where('country_code', $data['country_code'])->whereKey($data['organization_id'] ?? null)->exists()) {
+            throw new InvalidDonationException('The selected organization cannot receive donations.');
+        }
+
         if ($recipientType === Donation::RECIPIENT_SPLIT) {
             $this->guardSplitTotals($data);
+            $this->guardSplitTargets($data, $type);
         }
     }
 
@@ -357,7 +410,7 @@ class DonationService
         /** @var Campaign|null $campaign */
         $campaign = Campaign::query()->find($campaignId);
 
-        if (! $campaign || $campaign->status !== Campaign::STATUS_ACTIVE) {
+        if (! $campaign || $campaign->country_code !== $data['country_code'] || $campaign->status !== Campaign::STATUS_ACTIVE) {
             throw new InvalidDonationException('The selected campaign is not open for donations.');
         }
 
@@ -371,6 +424,27 @@ class DonationService
 
         if ($type === Donation::TYPE_ZAKAT && ! $campaign->accepts_zakat) {
             throw new InvalidDonationException('This campaign does not accept Zakat.');
+        }
+    }
+
+    /**
+     * Each campaign in a split follows the same rules as a direct donation.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function guardSplitTargets(array $data, string $type): void
+    {
+        foreach ($data['splits'] as $split) {
+            if ($split['target_type'] === DonationSplit::TARGET_GENERAL_FUND && $type !== Donation::TYPE_SADAQAH) {
+                throw new InvalidDonationException('Zakat cannot be sent to the general fund — only Sadaqah may use general_fund.');
+            }
+            if (in_array($split['target_type'], [DonationSplit::TARGET_SEEKER, DonationSplit::TARGET_MOSQUE_CAMPAIGN], true)) {
+                $this->guardCampaignRecipient(
+                    ['campaign_id' => $split['target_id'] ?? null, 'country_code' => $data['country_code']],
+                    $type,
+                    $split['target_type'],
+                );
+            }
         }
     }
 

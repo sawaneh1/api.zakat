@@ -7,10 +7,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-/**
- * Defense-in-depth gate for the admin route group. Policies still enforce
- * per-resource rules; this blocks the whole admin surface for non-admins.
- */
+/** Gate for what only the platform owner may do, such as opening a country. */
 class EnsureSuperAdmin
 {
     public function handle(Request $request, Closure $next): Response
@@ -18,7 +15,7 @@ class EnsureSuperAdmin
         $user = $request->user();
 
         if (! $user instanceof User || ! $user->isSuperAdmin()) {
-            abort(403, 'This action requires administrator privileges.');
+            abort(403, 'This action is only for the platform owner.');
         }
 
         return $next($request);

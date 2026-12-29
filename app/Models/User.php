@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Support\CurrentCountry;
 use Database\Factories\UserFactory;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -25,6 +27,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'role',
         'organization_id',
+        'country_code',
     ];
 
     protected $hidden = [
@@ -46,7 +49,50 @@ class User extends Authenticatable implements MustVerifyEmail
     public const ROLE_INDIVIDUAL_SEEKER = 'individual_seeker';
     public const ROLE_ORG_ADMIN = 'org_admin';
     public const ROLE_COLLECTOR = 'collector';
+    /** Runs one country: everything an admin can do, for that country only. */
+    public const ROLE_COUNTRY_ADMIN = 'country_admin';
+    /** The platform owner: every country. */
     public const ROLE_SUPER_ADMIN = 'super_admin';
+
+    /**
+     * Users are not hidden by CountryScope, because signing in has to find an
+     * account wherever it is. Lists and route bindings filter explicitly.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (User $user) {
+            $user->country_code ??= app(CurrentCountry::class)->codeOrDefault();
+        });
+    }
+
+    public function resolveRouteBinding($value, $field = null)
+    {
+        return $this->resolveRouteBindingQuery($this->newQuery()->inCurrentCountry(), $value, $field)->first();
+    }
+
+    public function scopeInCurrentCountry(Builder $query): Builder
+    {
+        $code = app(CurrentCountry::class)->code();
+
+        return $code === null ? $query : $query->where('country_code', $code);
+    }
+
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class, 'country_code', 'code');
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, [self::ROLE_SUPER_ADMIN, self::ROLE_COUNTRY_ADMIN], true);
+    }
+
+    /** True when this admin is responsible for the given country. */
+    public function administers(?string $countryCode): bool
+    {
+        return $this->isSuperAdmin()
+            || ($this->role === self::ROLE_COUNTRY_ADMIN && $countryCode !== null && $this->country_code === $countryCode);
+    }
 
     public function isSuperAdmin(): bool
     {

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Auth\Access\AuthorizationException;
 use App\Models\User;
 
 /**
@@ -15,6 +16,10 @@ class UserAdminService
 
     public function updateRole(User $user, string $role, User $actor): User
     {
+        if (! $actor->isSuperAdmin() && ($user->isAdmin() || ! $actor->administers($user->country_code))) {
+            throw new AuthorizationException('Only the platform owner can change an admin.');
+        }
+
         $old = ['role' => $user->role];
         $user->update(['role' => $role]);
 

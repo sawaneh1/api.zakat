@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\CurrentCountry;
 use App\Exceptions\InvalidNisabTransitionException;
 use App\Exceptions\NoActiveNisabException;
 use App\Models\NisabRate;
@@ -23,13 +24,17 @@ class NisabService
     public const DEFAULT_SILVER_GRAMS = '612.36';
     public const DEFAULT_ZAKAT_RATE = '2.50';
 
-    public function __construct(private readonly AuditLogger $audit)
-    {
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly CurrentCountry $current,
+    ) {
     }
 
-    public function activeRate(string $currency): ?NisabRate
+    public function activeRate(string $currency, ?string $country = null): ?NisabRate
     {
-        return NisabRate::query()
+        // Named explicitly: countries can share a currency but never a rate.
+        return NisabRate::acrossCountries()
+            ->where('country_code', $country ?? $this->current->codeOrDefault())
             ->forCurrency($currency)
             ->active()
             ->first();
@@ -50,9 +55,11 @@ class NisabService
     public function createManual(array $data, User $admin): NisabRate
     {
         return DB::transaction(function () use ($data, $admin) {
-            $this->supersedeActive($data['currency']);
+            $country = $this->current->forNewRecord();
+            $this->supersedeActive($data['currency'], $country);
 
             $rate = NisabRate::create($this->buildAttributes($data) + [
+                'country_code' => $country,
                 'source' => NisabRate::SOURCE_MANUAL,
                 'status' => NisabRate::STATUS_ACTIVE,
                 'effective_from' => now(),
@@ -78,6 +85,7 @@ class NisabService
     public function proposeAutoFetched(array $data): NisabRate
     {
         $rate = NisabRate::create($this->buildAttributes($data) + [
+            'country_code' => $data['country_code'] ?? $this->current->codeOrDefault(),
             'source' => NisabRate::SOURCE_AUTO_FETCHED,
             'status' => NisabRate::STATUS_PENDING_REVIEW,
             'effective_from' => null,
@@ -102,7 +110,7 @@ class NisabService
         }
 
         return DB::transaction(function () use ($rate, $admin) {
-            $this->supersedeActive($rate->currency);
+            $this->supersedeActive($rate->currency, $rate->country_code);
 
             $rate->update([
                 'status' => NisabRate::STATUS_ACTIVE,
@@ -132,9 +140,9 @@ class NisabService
     }
 
     /** Mark the current active row for a currency as superseded, if one exists. */
-    private function supersedeActive(string $currency): void
+    private function supersedeActive(string $currency, string $country): void
     {
-        $current = $this->activeRate($currency);
+        $current = $this->activeRate($currency, $country);
 
         $current?->update([
             'status' => NisabRate::STATUS_SUPERSEDED,

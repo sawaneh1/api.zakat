@@ -12,9 +12,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->api(prepend: [\App\Http\Middleware\UseTokenGuard::class]);
+        $middleware->api(prepend: [
+            \App\Http\Middleware\UseTokenGuard::class,
+            // Before route bindings, so another country's records are simply not found.
+            \App\Http\Middleware\ResolveCountry::class,
+        ]);
         $middleware->alias([
-            'admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
+            'admin' => \App\Http\Middleware\EnsureAdmin::class,
+            'owner' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

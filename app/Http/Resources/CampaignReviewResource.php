@@ -17,7 +17,7 @@ class CampaignReviewResource extends CampaignResource
      */
     public function toArray(Request $request): array
     {
-        $isAdmin = (bool) $request->user()?->isSuperAdmin();
+        $isAdmin = (bool) $request->user()?->isAdmin();
 
         return parent::toArray($request) + [
             'review_note' => $this->review_note,

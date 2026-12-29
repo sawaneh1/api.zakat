@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CollectionCenter extends Model
 {
-    use HasFactory, HasUuids;
+    use BelongsToCountry, HasFactory, HasUuids;
 
     protected $fillable = [
         'organization_id', 'name', 'address', 'latitude', 'longitude',
@@ -35,5 +36,10 @@ class CollectionCenter extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('is_active', true);
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return static::countryOf(Organization::class, $this->organization_id);
     }
 }

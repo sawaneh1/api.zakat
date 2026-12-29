@@ -2,7 +2,7 @@
 
 Every endpoint. All paths are relative to the base URL `…/api/v1`.
 
-**Auth column:** 🌐 public · 🔑 any logged-in user · 👤 owner/role-specific · 🛡️ `super_admin`.
+**Auth column:** 🌐 public · 🔑 any logged-in user · 👤 owner/role-specific · 🛡️ `super_admin`, or `country_admin` in their own country (see [countries.md](countries.md)).
 
 | Area | Method | Path | Auth |
 |------|--------|------|------|
@@ -202,7 +202,8 @@ gateways the returned donation is already `completed` and includes a signed
 | Field | Type | Rules |
 |-------|------|-------|
 | donation_type | enum | required — `zakat` \| `sadaqah` |
-| recipient_type | enum | required — `council` \| `seeker` \| `mosque_campaign` \| `split` \| `general_fund` |
+| recipient_type | enum | required — `council` \| `seeker` \| `mosque_campaign` \| `split` \| `general_fund` \| `organization` |
+| organization_id | uuid | required when `recipient_type = organization` |
 | campaign_id | uuid | required when recipient is `seeker`/`mosque_campaign` |
 | amount | number | required, > 0 |
 | currency | string | optional, default `GMD` |
@@ -479,7 +480,8 @@ of published lessons. Paginated.
 
 ## Admin: Nisab
 
-All `/admin/*` routes require a `super_admin` token; otherwise **403**.
+All `/admin/*` routes require a `super_admin` or `country_admin` token; otherwise
+**403**. Lessons and changes to countries are for `super_admin` only.
 
 ### `GET /admin/nisab`  🛡️
 

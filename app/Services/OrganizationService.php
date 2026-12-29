@@ -42,7 +42,7 @@ class OrganizationService
 
             // The creator becomes this organization's admin (unless already staff
             // elsewhere or a super admin).
-            if (! $creator->isSuperAdmin() && ! $creator->organization_id) {
+            if (! $creator->isAdmin() && ! $creator->organization_id) {
                 $creator->update([
                     'role' => User::ROLE_ORG_ADMIN,
                     'organization_id' => $organization->id,
@@ -114,6 +114,10 @@ class OrganizationService
         string $action,
         ?string $reason = null,
     ): Organization {
+        if ($organization->is_default_recipient && $status !== Organization::STATUS_ACTIVE) {
+            throw new \App\Exceptions\DomainException('This is the main organization of its country. Choose another one first.');
+        }
+
         if (! in_array($organization->status, self::TRANSITIONS[$status] ?? [], true)) {
             throw new \App\Exceptions\DomainException(
                 "An organization cannot move from {$organization->status} to {$status}."
@@ -136,7 +140,7 @@ class OrganizationService
         $suffix = 2;
 
         while (
-            Organization::query()
+            Organization::acrossCountries()
                 ->where('slug', $slug)
                 ->when($ignoreId, fn ($q) => $q->whereKeyNot($ignoreId))
                 ->exists()

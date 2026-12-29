@@ -10,7 +10,7 @@ class CollectionRequestPolicy
     /** Org-level management (schedule, receive, verify, distribute). */
     public function manage(User $user, CollectionRequest $collection): bool
     {
-        return $user->isSuperAdmin()
+        return $user->administers($collection->country_code)
             || ($user->isOrgAdmin() && $user->belongsToOrganization($collection->organization_id));
     }
 

@@ -26,6 +26,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->singleton(\App\Support\CurrentCountry::class);
         $this->app->bind(\App\Services\Sms\SmsSender::class, fn ($app) => config('zakat.sms.driver') === 'jokoor'
             ? $app->make(\App\Services\Sms\JokoorSmsSender::class)
             : $app->make(\App\Services\Sms\LogSmsSender::class));

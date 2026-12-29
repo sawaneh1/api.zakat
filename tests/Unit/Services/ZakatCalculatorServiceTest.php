@@ -14,7 +14,7 @@ class ZakatCalculatorServiceTest extends TestCase
     private function calculator(): ZakatCalculatorService
     {
         // compute() is pure and never touches the database or the audit logger.
-        return new ZakatCalculatorService(new NisabService(new AuditLogger()));
+        return new ZakatCalculatorService(new NisabService(new AuditLogger(), new \App\Support\CurrentCountry()));
     }
 
     private function rate(array $overrides = []): NisabRate

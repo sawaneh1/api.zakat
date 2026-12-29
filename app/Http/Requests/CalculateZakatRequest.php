@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\CurrentCountry;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CalculateZakatRequest extends FormRequest
@@ -64,6 +65,6 @@ class CalculateZakatRequest extends FormRequest
 
     public function currency(): string
     {
-        return strtoupper($this->input('currency', config('zakat.default_currency', 'GMD')));
+        return strtoupper($this->input('currency', app(CurrentCountry::class)->country()->currency));
     }
 }

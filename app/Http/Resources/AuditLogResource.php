@@ -15,6 +15,7 @@ class AuditLogResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'action' => $this->action,
             'user_id' => $this->user_id,
             'actor_role' => $this->actor_role,

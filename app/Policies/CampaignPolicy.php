@@ -19,13 +19,13 @@ class CampaignPolicy
     /** The owner may edit their own campaign; admins may edit any. */
     public function update(User $user, Campaign $campaign): bool
     {
-        return $user->isSuperAdmin() || $campaign->owner_id === $user->id;
+        return $user->administers($campaign->country_code) || $campaign->owner_id === $user->id;
     }
 
     /** Documents and review details: the owner and admins only. */
     public function viewReview(User $user, Campaign $campaign): bool
     {
-        return $user->isSuperAdmin() || $campaign->owner_id === $user->id;
+        return $user->administers($campaign->country_code) || $campaign->owner_id === $user->id;
     }
 
     /** Only the owner adds or removes proof — admins must never do it for them. */
@@ -37,6 +37,6 @@ class CampaignPolicy
     /** Approving/rejecting is an admin-only action. */
     public function moderate(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isAdmin();
     }
 }

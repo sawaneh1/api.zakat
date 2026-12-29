@@ -15,6 +15,7 @@ class CampaignResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'type' => $this->type,
             'mosque_id' => $this->mosque_id,
             'title' => $this->title,

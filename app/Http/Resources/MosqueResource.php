@@ -15,6 +15,7 @@ class MosqueResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'name' => $this->name,
             'location' => $this->location,
             'registration_doc_url' => $this->registration_doc_url,

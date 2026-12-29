@@ -15,6 +15,7 @@ class OrganizationResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description,
@@ -34,7 +35,7 @@ class OrganizationResource extends JsonResource
             'centers' => CollectionCenterResource::collection($this->whenLoaded('centers')),
             'centers_count' => $this->whenCounted('centers'),
             'members_count' => $this->whenCounted('members'),
-            'verified_at' => $this->when($request->user()?->isSuperAdmin(), $this->verified_at),
+            'verified_at' => $this->when($request->user()?->isAdmin(), $this->verified_at),
             'created_at' => $this->created_at,
         ];
     }

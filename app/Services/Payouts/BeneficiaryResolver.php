@@ -10,7 +10,7 @@ use App\Models\Organization;
 /**
  * Decides who ultimately receives a donation's money:
  *
- *   council / general_fund → the default-recipient organization (the Council)
+ *   council / general_fund → the main organization of the donation's country
  *   seeker                 → the approved seeker who owns the campaign
  *   mosque_campaign        → the verified mosque (or the campaign owner if the
  *                            campaign is not linked to a mosque record)
@@ -31,7 +31,7 @@ class BeneficiaryResolver
             foreach ($donation->splits as $split) {
                 $payee = match ($split->target_type) {
                     DonationSplit::TARGET_SEEKER, DonationSplit::TARGET_MOSQUE_CAMPAIGN => $this->campaignPayee($split->target_id),
-                    default => $this->councilPayee(),
+                    default => $this->councilPayee($donation->country_code),
                 };
                 $this->add($shares, $payee, (string) $split->amount);
             }
@@ -41,16 +41,18 @@ class BeneficiaryResolver
 
         $payee = match ($donation->recipient_type) {
             Donation::RECIPIENT_SEEKER, Donation::RECIPIENT_MOSQUE_CAMPAIGN => $this->campaignPayee($donation->campaign_id),
-            default => $this->councilPayee(),
+            Donation::RECIPIENT_ORGANIZATION => new Payee(Payee::ORGANIZATION, $donation->organization_id),
+            default => $this->councilPayee($donation->country_code),
         };
         $this->add($shares, $payee, (string) $donation->amount);
 
         return $shares;
     }
 
-    public function councilPayee(): ?Payee
+    public function councilPayee(string $countryCode): ?Payee
     {
-        $council = Organization::query()
+        $council = Organization::acrossCountries()
+            ->where('country_code', $countryCode)
             ->where('is_default_recipient', true)
             ->orderBy('created_at')
             ->first();

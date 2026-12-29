@@ -13,6 +13,7 @@ class PayoutResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'payee_type' => $this->payee_type,
             'payee_id' => $this->payee_id,
             'payee_name' => $this->payee()->name(),

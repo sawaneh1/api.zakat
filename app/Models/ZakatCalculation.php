@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class ZakatCalculation extends Model
 {
-    use HasFactory, HasUuids;
+    use BelongsToCountry, HasFactory, HasUuids;
 
     // This table only carries created_at (no updated_at).
     public const UPDATED_AT = null;
@@ -65,5 +66,10 @@ class ZakatCalculation extends Model
     public function items(): HasMany
     {
         return $this->hasMany(ZakatCalculationItem::class);
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return static::countryOf(NisabRate::class, $this->nisab_rate_id);
     }
 }

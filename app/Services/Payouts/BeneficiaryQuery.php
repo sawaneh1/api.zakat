@@ -18,7 +18,7 @@ class BeneficiaryQuery
     /** @return array<string, mixed> */
     public function summary(Payee $payee): array
     {
-        $currency = (string) config('zakat.default_currency', 'GMD');
+        $currency = $payee->currency();
 
         $totals = LedgerEntry::query()
             ->where('payee_type', $payee->type)->where('payee_id', $payee->id)->where('currency', $currency)
@@ -55,14 +55,15 @@ class BeneficiaryQuery
     public function all(): array
     {
         return LedgerEntry::query()
-            ->select('payee_type', 'payee_id', 'currency', DB::raw('SUM(amount) AS balance'))
-            ->groupBy('payee_type', 'payee_id', 'currency')
+            ->select('country_code', 'payee_type', 'payee_id', 'currency', DB::raw('SUM(amount) AS balance'))
+            ->groupBy('country_code', 'payee_type', 'payee_id', 'currency')
             ->orderByDesc('balance')
             ->get()
             ->map(function ($row) {
                 $payee = new Payee($row->payee_type, $row->payee_id);
 
                 return [
+                    'country_code' => $row->country_code,
                     'payee_type' => $row->payee_type,
                     'payee_id' => $row->payee_id,
                     'name' => $payee->name(),

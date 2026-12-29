@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Country;
 use App\Jobs\FetchGoldSilverPricesJob;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -11,7 +12,8 @@ Artisan::command('inspire', function () {
 
 // Propose a fresh (pending_review) Nisab rate from live prices once a day.
 // Admin approval is still required before it goes active.
-Schedule::job(new FetchGoldSilverPricesJob(config('zakat.default_currency', 'GMD')))
-    ->daily()
+Schedule::call(fn () => Country::query()->whereNot('status', Country::STATUS_PAUSED)->get()
+    ->each(fn (Country $country) => FetchGoldSilverPricesJob::dispatch($country->currency, $country->code)))
     ->name('fetch-gold-silver-prices')
+    ->daily()
     ->withoutOverlapping();

@@ -69,10 +69,11 @@ class CollectorController extends Controller
     {
         $user = $request->user();
 
-        if ($user->isSuperAdmin()) {
+        if ($user->isAdmin()) {
             abort_if(! $requested, Response::HTTP_UNPROCESSABLE_ENTITY, 'organization_id is required.');
 
-            return $requested;
+            // Scoped lookup: an organization in another country is not found.
+            return Organization::query()->findOrFail($requested)->id;
         }
 
         abort_unless($user->isOrgAdmin() && $user->organization_id, Response::HTTP_FORBIDDEN);
@@ -86,7 +87,7 @@ class CollectorController extends Controller
 
         abort_unless(
             $collector->role === User::ROLE_COLLECTOR
-            && ($user->isSuperAdmin() || ($user->isOrgAdmin() && $user->organization_id === $collector->organization_id)),
+            && ($user->administers($collector->country_code) || ($user->isOrgAdmin() && $user->organization_id === $collector->organization_id)),
             Response::HTTP_FORBIDDEN
         );
     }

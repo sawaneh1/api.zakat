@@ -15,6 +15,7 @@ class NisabRateResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'currency' => $this->currency,
             'gold_price_per_gram' => $this->gold_price_per_gram,
             'silver_price_per_gram' => $this->silver_price_per_gram,

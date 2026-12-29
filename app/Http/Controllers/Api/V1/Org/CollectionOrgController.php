@@ -40,7 +40,7 @@ class CollectionOrgController extends Controller
     {
         $user = $request->user();
         abort_unless(
-            $user->isSuperAdmin()
+            $user->administers($collection->country_code)
                 || ($user->organization_id === $collection->organization_id
                     && ($user->isOrgAdmin() || ($user->isCollector() && $collection->assigned_collector_id === $user->id))),
             403
@@ -54,7 +54,7 @@ class CollectionOrgController extends Controller
         $user = $request->user();
         $query = CollectionRequest::query()->with(['photos', 'organization', 'center', 'payer'])->latest();
 
-        if ($user->isSuperAdmin()) {
+        if ($user->isAdmin()) {
             $query->when($request->filled('organization_id'),
                 fn ($q) => $q->forOrganization($request->query('organization_id')));
         } else {

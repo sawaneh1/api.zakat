@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\CashPayment;
+use App\Models\Donation;
 use App\Models\Organization;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,14 @@ class CashPaymentService
         /** @var Organization $org */
         $org = Organization::query()->findOrFail($data['organization_id']);
 
+        // Money with no named person or mosque stays with the organization that took
+        // it, never with the main one. (Zakat to the general fund is still refused.)
+        $keepsIt = $data['recipient_type'] === Donation::RECIPIENT_COUNCIL
+            || ($data['recipient_type'] === Donation::RECIPIENT_GENERAL_FUND && $data['donation_type'] === Donation::TYPE_SADAQAH);
+        if ($keepsIt) {
+            $data['recipient_type'] = Donation::RECIPIENT_ORGANIZATION;
+        }
+
         return DB::transaction(function () use ($data, $staff, $org) {
             // The payer is a walk-in guest by default; the staff member is only
             // the recorder, never the donor.
@@ -37,8 +46,10 @@ class CashPaymentService
                 'donation_type' => $data['donation_type'],
                 'recipient_type' => $data['recipient_type'],
                 'campaign_id' => $data['campaign_id'] ?? null,
+                'organization_id' => $org->id,
                 'amount' => $data['amount'],
-                'currency' => $data['currency'] ?? config('zakat.default_currency', 'GMD'),
+                'currency' => $data['currency'] ?? null,
+                'country_code' => $org->country_code,
                 'payment_method' => 'cash',
                 'is_anonymous' => $data['is_anonymous'] ?? false,
                 'guest_name' => $data['guest_name'] ?? null,
@@ -66,7 +77,7 @@ class CashPaymentService
     {
         do {
             $receipt = 'RCP-'.strtoupper(Str::random(8));
-        } while (CashPayment::query()->where('receipt_number', $receipt)->exists());
+        } while (CashPayment::acrossCountries()->where('receipt_number', $receipt)->exists());
 
         return $receipt;
     }

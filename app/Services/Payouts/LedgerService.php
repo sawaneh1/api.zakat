@@ -54,6 +54,12 @@ class LedgerService
             return;
         }
 
+        // Cash an organization took for itself is already in its hands. Crediting
+        // it here would let it be paid out a second time from the online money.
+        if ($donation->payment_method === 'cash' && $donation->recipient_type === Donation::RECIPIENT_ORGANIZATION) {
+            return;
+        }
+
         $shares = $this->resolver->allocate($donation);
         $gross = (string) $donation->amount;
         $fee = (string) $donation->provider_fee;

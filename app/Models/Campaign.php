@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Campaign extends Model
 {
-    use HasFactory, HasUuids;
+    use BelongsToCountry, HasFactory, HasUuids;
 
     public const TYPE_MOSQUE = 'mosque';
     public const TYPE_INDIVIDUAL = 'individual';
@@ -119,5 +120,10 @@ class Campaign extends Model
     public function scopeAcceptsZakat(Builder $query): Builder
     {
         return $query->where('accepts_zakat', true);
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return $this->mosque_id ? static::countryOf(Mosque::class, $this->mosque_id) : User::query()->whereKey($this->owner_id)->value('country_code');
     }
 }

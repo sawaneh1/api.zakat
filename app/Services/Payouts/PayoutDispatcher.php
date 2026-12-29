@@ -25,7 +25,8 @@ class PayoutDispatcher
     {
         $account = $payout->account;
 
-        if ($account->method === PayoutAccount::METHOD_BANK) {
+        // Jokoor only pays out in The Gambia; elsewhere an admin sends the money.
+        if ($account->method === PayoutAccount::METHOD_BANK || $payout->country->payoutProvider() !== 'jokoor') {
             return ['status' => Payout::STATUS_AWAITING_TRANSFER, 'provider' => 'manual', 'provider_ref' => null];
         }
 

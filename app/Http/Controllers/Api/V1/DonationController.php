@@ -21,7 +21,7 @@ class DonationController extends Controller
     {
         $donation = $this->donations->initiate($request->validated(), $request->user());
 
-        return new DonationResource($donation->load('splits'));
+        return new DonationResource($donation->load('splits', 'organization'));
     }
 
     /** Payment provider webhook/callback. */
@@ -36,7 +36,7 @@ class DonationController extends Controller
     public function history(Request $request): AnonymousResourceCollection
     {
         $donations = $request->user()->donations()
-            ->with('splits')
+            ->with('splits', 'organization')
             ->latest()
             ->paginate(20);
 
@@ -52,6 +52,6 @@ class DonationController extends Controller
 
         abort_unless($request->hasValidSignature() || $isOwner, 403);
 
-        return new DonationResource($donation->load('splits'));
+        return new DonationResource($donation->load('splits', 'organization'));
     }
 }

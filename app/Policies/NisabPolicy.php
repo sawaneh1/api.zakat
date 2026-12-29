@@ -9,6 +9,6 @@ class NisabPolicy
     /** All Nisab administration is restricted to super admins. */
     public function manage(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isAdmin();
     }
 }

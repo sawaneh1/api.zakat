@@ -82,7 +82,8 @@ The `role` field on a user (see [data-model.md](./data-model.md)):
 | `donor` | Default for anyone who registers | Give, see own history & receipts |
 | `individual_seeker` | A person raising funds | Create/manage their own campaigns |
 | `mosque_admin` | Runs a mosque | Register a mosque, manage its campaigns |
-| `super_admin` | The Council / platform admin | Everything under `/admin/*` |
+| `super_admin` | Platform owner | Everything under `/admin/*`, in every country |
+| `country_admin` | Runs one country | `/admin/*` in their own country (see [countries.md](countries.md)) |
 
 > **Security note:** public registration can never assign `super_admin` (or any
 > elevated role beyond what's allowed). Registering a mosque promotes a plain

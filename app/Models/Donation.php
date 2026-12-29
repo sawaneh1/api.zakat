@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Donation extends Model
 {
-    use HasFactory, HasUuids;
+    use BelongsToCountry, HasFactory, HasUuids;
 
     public const TYPE_ZAKAT = 'zakat';
     public const TYPE_SADAQAH = 'sadaqah';
@@ -21,6 +22,7 @@ class Donation extends Model
     public const RECIPIENT_MOSQUE_CAMPAIGN = 'mosque_campaign';
     public const RECIPIENT_SPLIT = 'split';
     public const RECIPIENT_GENERAL_FUND = 'general_fund';
+    public const RECIPIENT_ORGANIZATION = 'organization';
 
     public const STATUS_PENDING = 'pending';
     public const STATUS_COMPLETED = 'completed';
@@ -35,6 +37,7 @@ class Donation extends Model
         'zakat_calculation_id',
         'recipient_type',
         'campaign_id',
+        'organization_id',
         'amount',
         'currency',
         'payment_method',
@@ -71,6 +74,12 @@ class Donation extends Model
         return $this->belongsTo(Campaign::class);
     }
 
+    /** The organization the donor chose, or that took the cash. */
+    public function organization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class);
+    }
+
     public function splits(): HasMany
     {
         return $this->hasMany(DonationSplit::class);
@@ -97,5 +106,10 @@ class Donation extends Model
         }
 
         return $this->user?->name ?? $this->guest_name ?? 'Anonymous';
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return static::countryOf(Campaign::class, $this->campaign_id);
     }
 }

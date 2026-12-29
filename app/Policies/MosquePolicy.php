@@ -16,12 +16,12 @@ class MosquePolicy
     /** The owning admin may edit their mosque; super admins may edit any. */
     public function update(User $user, Mosque $mosque): bool
     {
-        return $user->isSuperAdmin() || $mosque->user_id === $user->id;
+        return $user->administers($mosque->country_code) || $mosque->user_id === $user->id;
     }
 
     /** Verifying/rejecting a mosque is an admin-only action. */
     public function moderate(User $user): bool
     {
-        return $user->isSuperAdmin();
+        return $user->isAdmin();
     }
 }

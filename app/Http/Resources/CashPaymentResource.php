@@ -15,6 +15,7 @@ class CashPaymentResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'receipt_number' => $this->receipt_number,
             'organization_id' => $this->organization_id,
             'received_by' => $this->received_by,

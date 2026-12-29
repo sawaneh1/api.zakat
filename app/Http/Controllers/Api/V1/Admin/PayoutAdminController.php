@@ -40,9 +40,10 @@ class PayoutAdminController extends Controller
     }
 
     /** GET /admin/beneficiaries/{type}/{id} */
-    public function beneficiary(string $type, string $id): JsonResponse
+    public function beneficiary(Request $request, string $type, string $id): JsonResponse
     {
         abort_unless(in_array($type, Payee::TYPES, true), 404);
+        abort_unless((new Payee($type, $id))->isManagedBy($request->user()), 404);
 
         return response()->json(['data' => $this->query->summary(new Payee($type, $id))]);
     }

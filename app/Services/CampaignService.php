@@ -53,7 +53,7 @@ class CampaignService
     {
         return DB::transaction(function () use ($campaign, $data, $actor) {
             $fresh = Campaign::query()->lockForUpdate()->findOrFail($campaign->id);
-            $isReviewer = $actor->isSuperAdmin() && $fresh->owner_id !== $actor->id;
+            $isReviewer = $actor->administers($fresh->country_code) && $fresh->owner_id !== $actor->id;
             // Between check and approval nobody may edit: the approver must see
             // exactly what the checker saw.
             if (! $fresh->isEditableByOwner() && (! $isReviewer || $fresh->status === Campaign::STATUS_VERIFIED)) {
@@ -80,7 +80,7 @@ class CampaignService
     {
         $mosque = $mosqueId ? Mosque::query()->find($mosqueId) : null;
 
-        if (! $mosque || ($mosque->user_id !== $owner->id && ! $owner->isSuperAdmin())) {
+        if (! $mosque || ($mosque->user_id !== $owner->id && ! $owner->administers($mosque->country_code))) {
             throw new DomainException('You can only create campaigns for a mosque you own.');
         }
     }

@@ -20,17 +20,21 @@ class FetchGoldSilverPricesJob implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public readonly string $currency = 'GMD')
+    public function __construct(
+        public readonly string $currency = 'GMD',
+        public readonly string $countryCode = 'GM',
+    )
     {
     }
 
     public function handle(PriceFetcherInterface $fetcher, NisabService $nisab): void
     {
         $prices = $fetcher->fetch($this->currency);
-        $active = $nisab->activeRate($this->currency);
+        $active = $nisab->activeRate($this->currency, $this->countryCode);
 
         $nisab->proposeAutoFetched([
             'currency' => $this->currency,
+            'country_code' => $this->countryCode,
             'gold_price_per_gram' => $prices['gold_price_per_gram'],
             'silver_price_per_gram' => $prices['silver_price_per_gram'],
             'nisab_gold_grams' => $active?->nisab_gold_grams ?? NisabService::DEFAULT_GOLD_GRAMS,

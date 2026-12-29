@@ -28,7 +28,7 @@ class MosqueController extends Controller
         $viewer = auth('sanctum')->user();
         abort_unless(
             $mosque->verification_status === Mosque::STATUS_VERIFIED
-                || ($viewer && ($viewer->isSuperAdmin() || $viewer->id === $mosque->user_id)),
+                || ($viewer && ($viewer->administers($mosque->country_code) || $viewer->id === $mosque->user_id)),
             404
         );
 

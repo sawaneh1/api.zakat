@@ -12,7 +12,7 @@ class RegisterCollectorRequest extends FormRequest
     {
         $user = $this->user();
 
-        return $user !== null && ($user->isSuperAdmin() || $user->isOrgAdmin());
+        return $user !== null && ($user->isAdmin() || $user->isOrgAdmin());
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use App\Services\Payouts\Payee;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payout extends Model
 {
-    use HasUuids;
+    use BelongsToCountry, HasUuids;
 
     public const STATUS_REQUESTED = 'requested';
     public const STATUS_PROCESSING = 'processing';
@@ -51,5 +52,10 @@ class Payout extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return $this->payee()->countryCode();
     }
 }

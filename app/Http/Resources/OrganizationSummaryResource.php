@@ -19,6 +19,7 @@ class OrganizationSummaryResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'name' => $this->name,
             'slug' => $this->slug,
             'logo_url' => $this->logo_url,

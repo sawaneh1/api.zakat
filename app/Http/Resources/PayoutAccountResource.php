@@ -13,9 +13,10 @@ class PayoutAccountResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'country_code' => $this->country_code,
             'payee_type' => $this->payee_type,
             'payee_id' => $this->payee_id,
-            'payee_name' => $this->when($request->user()?->isSuperAdmin(), fn () => $this->payee()->name()),
+            'payee_name' => $this->when($request->user()?->isAdmin(), fn () => $this->payee()->name()),
             'method' => $this->method,
             'account_name' => $this->account_name,
             // Full numbers are never returned; admins verify against documents.

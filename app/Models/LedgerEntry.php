@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\BelongsToCountry;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -9,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** Append-only. Never update or delete a row — post a reversing entry instead. */
 class LedgerEntry extends Model
 {
-    use HasUuids;
+    use BelongsToCountry, HasUuids;
 
     public const TYPE_DONATION = 'donation';
     public const TYPE_REFUND = 'refund';
@@ -33,5 +34,12 @@ class LedgerEntry extends Model
     public function payout(): BelongsTo
     {
         return $this->belongsTo(Payout::class);
+    }
+
+    public function parentCountryCode(): ?string
+    {
+        return $this->donation_id
+            ? static::countryOf(Donation::class, $this->donation_id)
+            : static::countryOf(Payout::class, $this->payout_id);
     }
 }

@@ -27,6 +27,7 @@ what the platform does, and (2) call the API without reading the source code.
 | 10 | [cash-payments.md](./cash-payments.md) | **Cash payments** — staff recording of in-person cash, receipts, and how it flows into the same donations + reports. |
 | 11 | [collectors.md](./collectors.md) | **Collectors** — org-admin collector management, the collector's own app surface, and OTP/signature payer confirmation. |
 | 12 | [payouts.md](./payouts.md) | **Paying beneficiaries** — the ledger, payout accounts, four-eyes payouts via Jokoor, refunds, and SMS. |
+| 13 | [countries.md](./countries.md) | How countries are kept apart, the country admin role, and giving to an organization. |
 
 ## The 60-second version
 

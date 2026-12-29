@@ -14,6 +14,8 @@ use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\LessonAdminController;
 use App\Http\Controllers\Api\V1\Admin\OrganizationAdminController;
 use App\Http\Controllers\Api\V1\CollectionCenterController;
+use App\Http\Controllers\Api\V1\CountryController;
+use App\Http\Controllers\Api\V1\Admin\CountryAdminController;
 use App\Http\Controllers\Api\V1\CollectionController;
 use App\Http\Controllers\Api\V1\Collector\CollectorAssignmentController;
 use App\Http\Controllers\Api\V1\Org\CashPaymentController;
@@ -110,6 +112,9 @@ Route::prefix('v1')->group(function () {
     Route::post('mosques', [MosqueController::class, 'store'])
         ->middleware('auth:sanctum')->name('mosques.store');
 
+    // ---- Countries ---------------------------------------------------------
+    Route::get('countries', [CountryController::class, 'index'])->name('countries.index');
+
     // ---- Institutions ------------------------------------------------------
     Route::get('institutions', [InstitutionController::class, 'index'])->name('institutions.index');
 
@@ -178,8 +183,17 @@ Route::prefix('v1')->group(function () {
             ->name('collection-centers.destroy');
     });
 
-    // ---- Admin (super_admin only) -----------------------------------------
+    // ---- Admin (platform owner, and country admins inside their country) ---
     Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'admin'])->group(function () {
+        // Countries (only the platform owner can change them)
+        Route::get('countries', [CountryAdminController::class, 'index'])->name('countries.index');
+        Route::middleware('owner')->group(function () {
+            Route::post('countries', [CountryAdminController::class, 'store'])->name('countries.store');
+            Route::post('countries/{country}/status', [CountryAdminController::class, 'status'])->name('countries.status');
+            Route::post('countries/{country}/admins', [CountryAdminController::class, 'inviteAdmin'])->name('countries.admins.store');
+            Route::post('organizations/{organization}/make-main', [CountryAdminController::class, 'makeMain'])->name('organizations.make-main');
+        });
+
         // Nisab
         Route::get('nisab', [AdminNisabController::class, 'index'])->name('nisab.index');
         Route::post('nisab', [AdminNisabController::class, 'store'])->name('nisab.store');

@@ -14,7 +14,7 @@ class NisabRateSeeder extends Seeder
     public function run(): void
     {
         NisabRate::query()->updateOrCreate(
-            ['currency' => 'GMD', 'status' => NisabRate::STATUS_ACTIVE],
+            ['country_code' => 'GM', 'currency' => 'GMD', 'status' => NisabRate::STATUS_ACTIVE],
             [
                 'gold_price_per_gram' => '4200.0000',
                 'silver_price_per_gram' => '52.0000',
