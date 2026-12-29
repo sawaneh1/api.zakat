@@ -138,9 +138,15 @@ Created when `recipient_type = split`, so allocation stays traceable.
 | goal_amount | decimal | |
 | raised_amount | decimal | denormalized; updated on each completed donation |
 | is_urgent | boolean | |
-| status | enum | `pending`, `active`, `completed`, `rejected`, `closed` |
+| status | enum | `pending`, `needs_info`, `verified`, `active`, `completed`, `rejected`, `closed` |
 | accepts_zakat | boolean | some campaigns are Sadaqah-only |
+| zakat_category | string, nullable | which of the eight groups, set by the checker |
+| checked_by / checked_at | uuid → users / timestamp, nullable | first admin; `verified_by` is the second, who approves |
+| review_note | text, nullable | message the owner reads |
 | verified_by | uuid → users, nullable | |
+
+Private proof is in `campaign_documents` (files on the private disk) and every review
+step is in the append-only `campaign_checks`.
 
 ## `mosques`
 
@@ -313,7 +319,7 @@ See [cash-payments.md](./cash-payments.md).
 | donation.status | `pending`, `completed`, `failed`, `refunded` |
 | campaign.type | `mosque`, `individual` |
 | campaign.category | `medical`, `education`, `housing`, `general`, `infrastructure`, `other` |
-| campaign.status | `pending`, `active`, `completed`, `rejected`, `closed` |
+| campaign.status | `pending`, `needs_info`, `verified`, `active`, `completed`, `rejected`, `closed` |
 | mosque.verification_status | `pending`, `verified`, `rejected` |
 | calc_item.category | `agriculture`, `livestock_camel`, `livestock_cattle`, `livestock_sheep` |
 | agriculture.irrigation | `natural`, `artificial`, `mixed` |

@@ -8,6 +8,7 @@ use App\Http\Controllers\Api\V1\Admin\ReportController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CampaignController;
+use App\Http\Controllers\Api\V1\CampaignDocumentController;
 use App\Http\Controllers\Api\V1\DonationController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\LessonAdminController;
@@ -48,6 +49,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
             Route::get('me', [AuthController::class, 'me'])->name('auth.me');
+            Route::post('become-seeker', [AuthController::class, 'becomeSeeker'])->name('auth.become-seeker');
             Route::post('email/verification-notification', [AuthController::class, 'sendEmailVerification'])
                 ->middleware('throttle:auth')->name('verification.send');
         });
@@ -87,8 +89,17 @@ Route::prefix('v1')->group(function () {
 
     // ---- Campaigns ---------------------------------------------------------
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+    // Registered before {campaign} so "mine" is not read as an id.
+    Route::get('campaigns/mine', [CampaignController::class, 'mine'])->middleware('auth:sanctum')->name('campaigns.mine');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('campaigns/{campaign}/resubmit', [CampaignController::class, 'resubmit'])->name('campaigns.resubmit');
+        Route::post('campaigns/{campaign}/documents', [CampaignDocumentController::class, 'store'])
+            ->middleware('throttle:uploads')->name('campaigns.documents.store');
+        Route::scopeBindings()->group(function () {
+            Route::get('campaigns/{campaign}/documents/{document}', [CampaignDocumentController::class, 'show'])->name('campaigns.documents.show');
+            Route::delete('campaigns/{campaign}/documents/{document}', [CampaignDocumentController::class, 'destroy'])->name('campaigns.documents.destroy');
+        });
         Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
         Route::patch('campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
     });
@@ -177,6 +188,9 @@ Route::prefix('v1')->group(function () {
 
         // Campaigns
         Route::get('campaigns', [CampaignAdminController::class, 'index'])->name('campaigns.index');
+        Route::get('campaigns/{campaign}', [CampaignAdminController::class, 'show'])->name('campaigns.show');
+        Route::post('campaigns/{campaign}/verify', [CampaignAdminController::class, 'verify'])->name('campaigns.verify');
+        Route::post('campaigns/{campaign}/request-info', [CampaignAdminController::class, 'requestInfo'])->name('campaigns.request-info');
         Route::post('campaigns/{campaign}/approve', [CampaignAdminController::class, 'approve'])->name('campaigns.approve');
         Route::post('campaigns/{campaign}/reject', [CampaignAdminController::class, 'reject'])->name('campaigns.reject');
 

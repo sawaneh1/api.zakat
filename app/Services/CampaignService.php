@@ -6,6 +6,7 @@ use App\Exceptions\DomainException;
 use App\Models\Campaign;
 use App\Models\Mosque;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Create/update logic for campaigns. Admin approval lives separately in
@@ -48,15 +49,31 @@ class CampaignService
     /**
      * @param  array<string, mixed>  $data
      */
-    public function update(Campaign $campaign, array $data): Campaign
+    public function update(Campaign $campaign, array $data, User $actor): Campaign
     {
-        // Only whitelisted, non-privileged fields — status is never edited here.
-        $campaign->fill(array_intersect_key($data, array_flip([
-            'title', 'description', 'category', 'cover_image_url',
-            'goal_amount', 'is_urgent', 'accepts_zakat',
-        ])))->save();
+        return DB::transaction(function () use ($campaign, $data, $actor) {
+            $fresh = Campaign::query()->lockForUpdate()->findOrFail($campaign->id);
+            $isReviewer = $actor->isSuperAdmin() && $fresh->owner_id !== $actor->id;
+            // Between check and approval nobody may edit: the approver must see
+            // exactly what the checker saw.
+            if (! $fresh->isEditableByOwner() && (! $isReviewer || $fresh->status === Campaign::STATUS_VERIFIED)) {
+                throw new DomainException('This request has been checked, so it can no longer be changed.');
+            }
 
-        return $campaign;
+            // Only whitelisted, non-privileged fields — status is never edited here.
+            $fresh->fill(array_intersect_key($data, array_flip([
+                'title', 'description', 'category', 'cover_image_url',
+                'goal_amount', 'is_urgent', 'accepts_zakat',
+            ])));
+            $new = $fresh->getDirty();
+            $old = array_intersect_key($fresh->getOriginal(), $new);
+            $fresh->save();
+            if ($new !== []) {
+                $this->audit->log('campaign.updated', $fresh, $old, $new, $actor);
+            }
+
+            return $fresh;
+        });
     }
 
     private function guardMosqueOwnership(?string $mosqueId, User $owner): void

@@ -33,6 +33,12 @@ class DatabaseSeeder extends Seeder
             ['name' => 'Demo Admin', 'password' => 'password', 'role' => User::ROLE_SUPER_ADMIN],
         );
 
+        // Payouts and help requests need two different admins.
+        User::query()->updateOrCreate(
+            ['email' => 'admin2@myzakat.test'],
+            ['name' => 'Demo Admin 2', 'password' => 'password', 'role' => User::ROLE_SUPER_ADMIN],
+        );
+
         User::query()->updateOrCreate(
             ['email' => 'seeker@myzakat.test'],
             ['name' => 'Demo Seeker', 'password' => 'password', 'role' => User::ROLE_INDIVIDUAL_SEEKER],

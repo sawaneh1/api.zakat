@@ -288,11 +288,18 @@ Public list of **active** campaigns (paginated). Optional filters:
 
 ### `GET /campaigns/{id}`  🌐
 
-A single campaign.
+A single campaign. Public once it is `active`, `completed` or `closed`. Any other
+status returns **404**, except to the owner and admins, who also get
+`review_note`, `can_edit` and `documents`.
+
+### `GET /campaigns/mine`  👤
+
+The signed-in user's own requests in every status, with the same private fields.
 
 ### `POST /campaigns`  👤 (seeker / mosque_admin)
 
-Create a campaign. Starts as `pending` (awaits admin approval). `owner_id` is
+Create a campaign. Starts as `pending`. It goes public only after one admin checks
+it and a **different** admin approves it (see *Admin: moderation*). `owner_id` is
 always the authenticated user — never trusted from the client.
 
 **Body**
@@ -316,6 +323,31 @@ always the authenticated user — never trusted from the client.
 Update editable fields (`title`, `description`, `category`, `cover_image_url`,
 `goal_amount`, `is_urgent`, `accepts_zakat`). Status is **not** editable here — it
 moves through the admin approval flow. **403** if you are not the owner/admin.
+The owner may edit only in `pending` and `needs_info`; nobody may edit while it is
+`verified`, so the approver sees exactly what was checked. **422** otherwise.
+
+### `POST /campaigns/{id}/documents`  👤 (owner)
+
+Multipart: `type` (`identity`, `medical`, `school`, `bill`, `photo`, `letter`,
+`other`) and `file` (JPG, PNG, WebP or PDF, up to 8 MB; at most 10 per request).
+Only in `pending` or `needs_info`. Files are stored on the private disk.
+
+### `GET /campaigns/{id}/documents/{document}`  👤 (owner or admin)
+
+Streams the file. Each admin view is written to the audit log.
+
+### `DELETE /campaigns/{id}/documents/{document}`  👤 (owner)
+
+Only in `pending` or `needs_info`.
+
+### `POST /campaigns/{id}/resubmit`  👤 (owner)
+
+After `needs_info`: puts the request back to `pending`.
+
+### `POST /auth/become-seeker`  👤 (donor)
+
+Turns a donor account into `individual_seeker` so it can ask for help. **403** for
+other roles.
 
 ---
 
@@ -488,11 +520,25 @@ Discard a `pending_review` rate. **422** if it is not `pending_review`.
 All campaigns regardless of status (paginated, newest first). Optional filters:
 `?status=pending`, `?type=mosque`.
 
+### `GET /admin/campaigns/{id}`  🛡️
+Everything for a review: owner contact, documents and history (`checks`).
+
+### `POST /admin/campaigns/{id}/verify`  🛡️
+First admin. `pending` → `verified`. Body: `method` (`documents`, `phone`, `visit`),
+`notes` (internal, 10+ characters), `zakat_eligible` (bool) and `zakat_category`
+(required when eligible: `poor`, `needy`, `administrators`, `new_muslims`,
+`captives`, `debtors`, `cause_of_allah`, `travellers`). Not eligible sets
+`accepts_zakat` to false. **422** unless an individual request has an identity
+document and one proof of need, or the mosque is verified.
+
 ### `POST /admin/campaigns/{id}/approve`  🛡️
-Moves a `pending` campaign to `active`. **200** → the campaign.
+Second admin. `verified` → `active`. **422** for the admin who verified it, or its owner.
+
+### `POST /admin/campaigns/{id}/request-info`  🛡️
+Body: `message` (the owner reads it). `pending` or `verified` → `needs_info`.
 
 ### `POST /admin/campaigns/{id}/reject`  🛡️
-Moves a `pending` campaign to `rejected`.
+Body: `reason` (the owner reads it). Any status before `active` → `rejected`.
 
 ### `GET /admin/mosques`  🛡️
 All mosques regardless of verification status (paginated, newest first).

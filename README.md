@@ -94,7 +94,7 @@ with `php artisan schedule:work` in development.
 Import `docs/myzakat.insomnia.yaml` into Insomnia — a full collection (42
 requests) grouped by area: Auth, Zakat, Donations, Campaigns, Mosques,
 Institutions, Admin. Demo accounts are seeded in non-production:
-`admin@myzakat.test`, `seeker@myzakat.test`, `donor@myzakat.test` — all password
+`admin@myzakat.test`, `admin2@myzakat.test`, `seeker@myzakat.test`, `donor@myzakat.test` — all password
 `password`. After importing, log in and paste the returned tokens into the
 collection's Base Environment (`token`, `seeker_token`, `admin_token`).
 # api.zakat

@@ -54,7 +54,7 @@ class AuditCoverageTest extends TestCase
     public function campaign_approval_is_audited(): void
     {
         Sanctum::actingAs(User::factory()->superAdmin()->create());
-        $campaign = Campaign::factory()->create();
+        $campaign = Campaign::factory()->verified()->create();
 
         $this->postJson("/api/v1/admin/campaigns/{$campaign->id}/approve")->assertOk();
 
@@ -96,7 +96,7 @@ class AuditCoverageTest extends TestCase
         Sanctum::actingAs($admin);
         $campaign = Campaign::factory()->create();
 
-        $this->postJson("/api/v1/admin/campaigns/{$campaign->id}/reject")->assertOk();
+        $this->postJson("/api/v1/admin/campaigns/{$campaign->id}/reject", ['reason' => 'Not genuine'])->assertOk();
 
         $log = \App\Models\AuditLog::query()->where('action', 'campaign.rejected')->first();
         $this->assertNotNull($log);

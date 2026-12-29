@@ -658,10 +658,40 @@ resources:
       - { name: Accept, value: application/json }
     authentication: { type: bearer, token: "{{ _.admin_token }}" }
 
+  - _id: req_admin_camp_verify
+    _type: request
+    parentId: fld_admin
+    name: Campaign — verify (first admin)
+    method: POST
+    url: "{{ _.base_url }}/admin/campaigns/{{ _.campaign_id }}/verify"
+    metaSortKey: 704.5
+    headers:
+      - { name: Accept, value: application/json }
+      - { name: Content-Type, value: application/json }
+    body:
+      mimeType: application/json
+      text: '{"method":"documents","notes":"ID and bill match the story.","zakat_eligible":true,"zakat_category":"needy"}'
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_camp_info
+    _type: request
+    parentId: fld_admin
+    name: Campaign — ask for more
+    method: POST
+    url: "{{ _.base_url }}/admin/campaigns/{{ _.campaign_id }}/request-info"
+    metaSortKey: 704.7
+    headers:
+      - { name: Accept, value: application/json }
+      - { name: Content-Type, value: application/json }
+    body:
+      mimeType: application/json
+      text: '{"message":"Please add a clearer photo of the bill."}'
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
   - _id: req_admin_camp_approve
     _type: request
     parentId: fld_admin
-    name: Campaign — approve
+    name: Campaign — approve (a different admin)
     method: POST
     url: "{{ _.base_url }}/admin/campaigns/{{ _.campaign_id }}/approve"
     metaSortKey: 705
@@ -678,6 +708,10 @@ resources:
     metaSortKey: 706
     headers:
       - { name: Accept, value: application/json }
+      - { name: Content-Type, value: application/json }
+    body:
+      mimeType: application/json
+      text: '{"reason":"We could not confirm this need."}'
     authentication: { type: bearer, token: "{{ _.admin_token }}" }
 
   - _id: req_admin_mosque_verify

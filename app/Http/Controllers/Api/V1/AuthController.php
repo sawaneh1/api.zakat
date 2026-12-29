@@ -20,7 +20,8 @@ class AuthController extends Controller
 {
     public function register(RegisterRequest $request): JsonResponse
     {
-        $user = User::create($request->validated());
+        // refresh() loads database defaults such as the donor role.
+        $user = User::create($request->validated())->refresh();
 
         return $this->tokenResponse($user, 201);
     }
@@ -51,6 +52,19 @@ class AuthController extends Controller
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());
+    }
+
+    /**
+     * A giver who now needs help. Anyone may pick this role when signing up, so
+     * switching grants nothing extra; other roles are never changed here.
+     */
+    public function becomeSeeker(Request $request): UserResource
+    {
+        $user = $request->user();
+        abort_unless(in_array($user->role, [User::ROLE_DONOR, User::ROLE_INDIVIDUAL_SEEKER], true), 403);
+        $user->update(['role' => User::ROLE_INDIVIDUAL_SEEKER]);
+
+        return new UserResource($user);
     }
 
     /**

@@ -32,6 +32,16 @@ class CampaignFactory extends Factory
         ];
     }
 
+    /** Checked by one admin, waiting for a different one to approve. */
+    public function verified(): static
+    {
+        return $this->state(fn () => [
+            'status' => Campaign::STATUS_VERIFIED,
+            'checked_by' => User::factory()->superAdmin(),
+            'checked_at' => now(),
+        ]);
+    }
+
     public function active(): static
     {
         return $this->state(fn () => ['status' => Campaign::STATUS_ACTIVE]);

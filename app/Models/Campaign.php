@@ -17,10 +17,22 @@ class Campaign extends Model
     public const TYPE_INDIVIDUAL = 'individual';
 
     public const STATUS_PENDING = 'pending';
+    /** Sent back to the owner for more information. */
+    public const STATUS_NEEDS_INFO = 'needs_info';
+    /** Checked by one admin; waiting for a different admin to approve. */
+    public const STATUS_VERIFIED = 'verified';
     public const STATUS_ACTIVE = 'active';
     public const STATUS_COMPLETED = 'completed';
     public const STATUS_REJECTED = 'rejected';
     public const STATUS_CLOSED = 'closed';
+
+    /** Anyone may open these; every other status is private. */
+    public const PUBLIC_STATUSES = [self::STATUS_ACTIVE, self::STATUS_COMPLETED, self::STATUS_CLOSED];
+
+    /** The eight groups who may receive Zakat (Qur'an 9:60). */
+    public const ZAKAT_CATEGORIES = [
+        'poor', 'needy', 'administrators', 'new_muslims', 'captives', 'debtors', 'cause_of_allah', 'travellers',
+    ];
 
     protected $fillable = [
         'type',
@@ -36,6 +48,10 @@ class Campaign extends Model
         'status',
         'accepts_zakat',
         'verified_by',
+        'checked_by',
+        'checked_at',
+        'zakat_category',
+        'review_note',
     ];
 
     protected function casts(): array
@@ -45,6 +61,7 @@ class Campaign extends Model
             'raised_amount' => 'decimal:2',
             'is_urgent' => 'boolean',
             'accepts_zakat' => 'boolean',
+            'checked_at' => 'datetime',
         ];
     }
 
@@ -61,6 +78,27 @@ class Campaign extends Model
     public function verifier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'verified_by');
+    }
+
+    public function documents(): HasMany
+    {
+        return $this->hasMany(CampaignDocument::class)->orderBy('created_at');
+    }
+
+    public function checks(): HasMany
+    {
+        return $this->hasMany(CampaignCheck::class)->latest('created_at');
+    }
+
+    public function isPublic(): bool
+    {
+        return in_array($this->status, self::PUBLIC_STATUSES, true);
+    }
+
+    /** Once checked, the story, goal and proof are locked so nothing changes afterwards. */
+    public function isEditableByOwner(): bool
+    {
+        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_NEEDS_INFO], true);
     }
 
     public function donations(): HasMany

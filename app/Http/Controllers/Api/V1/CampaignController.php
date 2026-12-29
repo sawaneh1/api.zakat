@@ -6,15 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\CreateCampaignRequest;
 use App\Http\Requests\UpdateCampaignRequest;
 use App\Http\Resources\CampaignResource;
+use App\Http\Resources\CampaignReviewResource;
 use App\Models\Campaign;
+use App\Services\CampaignApprovalService;
 use App\Services\CampaignService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CampaignController extends Controller
 {
-    public function __construct(private readonly CampaignService $campaigns)
-    {
+    public function __construct(
+        private readonly CampaignService $campaigns,
+        private readonly CampaignApprovalService $approvals,
+    ) {
     }
 
     /** Public list of active campaigns. */
@@ -31,10 +35,34 @@ class CampaignController extends Controller
         return CampaignResource::collection($campaigns);
     }
 
-    /** Public campaign detail. */
-    public function show(Campaign $campaign): CampaignResource
+    /**
+     * Public detail once approved. Before that only the owner and admins can
+     * open it; everyone else gets a 404 so its existence is not revealed.
+     */
+    public function show(Request $request, Campaign $campaign): CampaignResource
     {
-        return new CampaignResource($campaign);
+        $canReview = $request->user()?->can('viewReview', $campaign) ?? false;
+        abort_unless($campaign->isPublic() || $canReview, 404);
+
+        return $canReview
+            ? new CampaignReviewResource($campaign->load('documents'))
+            : new CampaignResource($campaign);
+    }
+
+    /** The signed-in person's own requests, whatever their status. */
+    public function mine(Request $request): AnonymousResourceCollection
+    {
+        return CampaignReviewResource::collection(
+            Campaign::query()->where('owner_id', $request->user()->id)->with('documents')->latest()->paginate(20)
+        );
+    }
+
+    /** The owner answered the reviewer's question; put it back in the queue. */
+    public function resubmit(Request $request, Campaign $campaign): CampaignReviewResource
+    {
+        $this->authorize('manageDocuments', $campaign);
+
+        return new CampaignReviewResource($this->approvals->resubmit($campaign, $request->user())->load('documents'));
     }
 
     public function store(CreateCampaignRequest $request): CampaignResource
@@ -46,7 +74,7 @@ class CampaignController extends Controller
 
     public function update(UpdateCampaignRequest $request, Campaign $campaign): CampaignResource
     {
-        $campaign = $this->campaigns->update($campaign, $request->validated());
+        $campaign = $this->campaigns->update($campaign, $request->validated(), $request->user());
 
         return new CampaignResource($campaign);
     }

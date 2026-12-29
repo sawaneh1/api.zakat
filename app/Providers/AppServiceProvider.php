@@ -72,6 +72,11 @@ class AppServiceProvider extends ServiceProvider
             $request->user()?->id ?: $request->ip()
         ));
 
+        // Document uploads.
+        RateLimiter::for('uploads', fn (Request $request) => Limit::perMinute(20)->by(
+            $request->user()?->id ?: $request->ip()
+        ));
+
         // Guest donation initiation.
         RateLimiter::for('donations', fn (Request $request) => Limit::perMinute(15)->by(
             $request->user()?->id ?: $request->ip()

@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Api\V1\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\VerifyCampaignRequest;
 use App\Http\Resources\CampaignResource;
+use App\Http\Resources\CampaignReviewResource;
 use App\Models\Campaign;
 use App\Services\CampaignApprovalService;
 use Illuminate\Http\Request;
@@ -29,17 +31,44 @@ class CampaignAdminController extends Controller
         return CampaignResource::collection($campaigns);
     }
 
-    public function approve(Request $request, Campaign $campaign): CampaignResource
+    /** Everything a reviewer needs: contact, documents and history. */
+    public function show(Campaign $campaign): CampaignReviewResource
     {
         $this->authorize('moderate', Campaign::class);
 
-        return new CampaignResource($this->approvals->approve($campaign, $request->user()));
+        return $this->review($campaign);
     }
 
-    public function reject(Request $request, Campaign $campaign): CampaignResource
+    public function verify(VerifyCampaignRequest $request, Campaign $campaign): CampaignReviewResource
+    {
+        return $this->review($this->approvals->verify($campaign, $request->user(), $request->validated()));
+    }
+
+    public function requestInfo(Request $request, Campaign $campaign): CampaignReviewResource
+    {
+        $this->authorize('moderate', Campaign::class);
+        $data = $request->validate(['message' => ['required', 'string', 'min:5', 'max:500']]);
+
+        return $this->review($this->approvals->requestInfo($campaign, $request->user(), $data['message']));
+    }
+
+    public function approve(Request $request, Campaign $campaign): CampaignReviewResource
     {
         $this->authorize('moderate', Campaign::class);
 
-        return new CampaignResource($this->approvals->reject($campaign, $request->user()));
+        return $this->review($this->approvals->approve($campaign, $request->user()));
+    }
+
+    public function reject(Request $request, Campaign $campaign): CampaignReviewResource
+    {
+        $this->authorize('moderate', Campaign::class);
+        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
+
+        return $this->review($this->approvals->reject($campaign, $request->user(), $data['reason']));
+    }
+
+    private function review(Campaign $campaign): CampaignReviewResource
+    {
+        return new CampaignReviewResource($campaign->load('documents', 'owner', 'mosque', 'checks.user'));
     }
 }

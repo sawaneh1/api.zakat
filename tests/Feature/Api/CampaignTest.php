@@ -85,10 +85,10 @@ class CampaignTest extends TestCase
     }
 
     #[Test]
-    public function admin_can_approve_a_pending_campaign(): void
+    public function a_second_admin_can_approve_a_verified_campaign(): void
     {
         Sanctum::actingAs(User::factory()->superAdmin()->create());
-        $campaign = Campaign::factory()->create();
+        $campaign = Campaign::factory()->verified()->create();
 
         $this->postJson("/api/v1/admin/campaigns/{$campaign->id}/approve")
             ->assertOk()
@@ -101,7 +101,7 @@ class CampaignTest extends TestCase
         Sanctum::actingAs(User::factory()->superAdmin()->create());
         $campaign = Campaign::factory()->create();
 
-        $this->postJson("/api/v1/admin/campaigns/{$campaign->id}/reject")
+        $this->postJson("/api/v1/admin/campaigns/{$campaign->id}/reject", ['reason' => 'Not genuine'])
             ->assertOk()
             ->assertJsonPath('data.status', 'rejected');
     }

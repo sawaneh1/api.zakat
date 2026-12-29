@@ -27,7 +27,8 @@ class AuthTest extends TestCase
         ]);
 
         $response->assertCreated()
-            ->assertJsonStructure(['user' => ['id', 'name', 'email', 'role'], 'token']);
+            ->assertJsonStructure(['user' => ['id', 'name', 'email', 'role'], 'token'])
+            ->assertJsonPath('user.role', 'donor');
         $this->assertDatabaseHas('users', ['email' => 'aisha@example.com', 'role' => 'donor']);
     }
 

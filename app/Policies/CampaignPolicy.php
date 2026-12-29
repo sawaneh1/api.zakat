@@ -22,6 +22,18 @@ class CampaignPolicy
         return $user->isSuperAdmin() || $campaign->owner_id === $user->id;
     }
 
+    /** Documents and review details: the owner and admins only. */
+    public function viewReview(User $user, Campaign $campaign): bool
+    {
+        return $user->isSuperAdmin() || $campaign->owner_id === $user->id;
+    }
+
+    /** Only the owner adds or removes proof — admins must never do it for them. */
+    public function manageDocuments(User $user, Campaign $campaign): bool
+    {
+        return $campaign->owner_id === $user->id;
+    }
+
     /** Approving/rejecting is an admin-only action. */
     public function moderate(User $user): bool
     {

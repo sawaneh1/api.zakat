@@ -51,6 +51,7 @@ Seeded demo accounts (local/non-production only, password `password`):
 | Email | Role | Use for |
 |-------|------|---------|
 | `admin@myzakat.test` | `super_admin` | admin endpoints |
+| `admin2@myzakat.test` | `super_admin` | second approver (requests and payouts need two) |
 | `seeker@myzakat.test` | `individual_seeker` | creating campaigns |
 | `donor@myzakat.test` | `donor` | logged-in giving/history |
 
