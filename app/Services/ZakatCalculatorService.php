@@ -7,7 +7,6 @@ use App\Models\User;
 use App\Models\ZakatCalculation;
 use App\Services\Zakat\AgricultureZakatCalculator;
 use App\Services\Zakat\CategoryResult;
-use App\Services\Zakat\FitrZakatCalculator;
 use App\Services\Zakat\LivestockZakatCalculator;
 use App\Services\Zakat\TreasureZakatCalculator;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +14,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * Orchestrates a full Zakat calculation across every category an individual may
  * owe — monetary wealth (cash/gold/silver/trade/investments), agricultural
- * produce, livestock, found treasure and Zakat al-Fitr — then persists an immutable snapshot.
+ * produce, livestock and found treasure — then persists an immutable snapshot.
+ * Zakat al-Fitr is a separate duty and is never part of this: see FitrZakatCalculator.
  *
  * The monetary calculation NEVER hardcodes Nisab values — it always reads the
  * currently ACTIVE nisab_rates row for the requested currency (via NisabService),
@@ -89,8 +89,7 @@ class ZakatCalculatorService
 
     /**
      * Build the non-monetary category results (agriculture, livestock,
-     * treasure, fitr) present
-     * in the input. Currency ($currency) is not needed here — agricultural and
+     * treasure) present in the input. Currency ($currency) is not needed here — agricultural and
      * livestock nisab are quantity/head based, not price based.
      *
      * @param  array<string, mixed>  $input
@@ -121,12 +120,6 @@ class ZakatCalculatorService
         $treasure = $this->amount($input, 'treasure_amount');
         if (bccomp($treasure, '0', 2) > 0) {
             $results[] = (new TreasureZakatCalculator())->calculate($treasure);
-        }
-
-        $people = (int) ($input['fitr']['people'] ?? 0);
-        if ($people > 0) {
-            $price = isset($input['fitr']['price_per_kg']) ? (string) $input['fitr']['price_per_kg'] : null;
-            $results[] = (new FitrZakatCalculator(config('zakat.fitr.kg_per_person')))->calculate($people, $price);
         }
 
         return $results;

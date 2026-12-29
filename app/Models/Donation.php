@@ -16,6 +16,9 @@ class Donation extends Model
 
     public const TYPE_ZAKAT = 'zakat';
     public const TYPE_SADAQAH = 'sadaqah';
+    /** Zakat al-Fitr: food (or its price) per person at the end of Ramadan, never part of yearly Zakat. */
+    public const TYPE_FITR = 'fitr';
+    public const TYPES = [self::TYPE_ZAKAT, self::TYPE_SADAQAH, self::TYPE_FITR];
 
     public const RECIPIENT_COUNCIL = 'council';
     public const RECIPIENT_SEEKER = 'seeker';
@@ -34,6 +37,8 @@ class Donation extends Model
         'guest_name',
         'is_anonymous',
         'donation_type',
+        'fitr_people',
+        'fitr_food_kg',
         'zakat_calculation_id',
         'recipient_type',
         'campaign_id',
@@ -54,6 +59,8 @@ class Donation extends Model
         return [
             'amount' => 'decimal:2',
             'provider_fee' => 'decimal:2',
+            'fitr_people' => 'integer',
+            'fitr_food_kg' => 'decimal:2',
             'is_anonymous' => 'boolean',
             'is_recurring' => 'boolean',
         ];
@@ -111,5 +118,14 @@ class Donation extends Model
     public function parentCountryCode(): ?string
     {
         return static::countryOf(Campaign::class, $this->campaign_id);
+    }
+
+    public function typeLabel(): string
+    {
+        return match ($this->donation_type) {
+            self::TYPE_FITR => 'Zakat al-Fitr',
+            self::TYPE_ZAKAT => 'Zakat',
+            default => 'Sadaqah',
+        };
     }
 }

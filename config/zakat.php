@@ -30,17 +30,6 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Zakat al-Fitr
-    |--------------------------------------------------------------------------
-    | Weight of one sa' of staple food, per person. Scholars' figures range from
-    | about 2.2 to 3 kg; set this to the amount the Council announces.
-    */
-    'fitr' => [
-        'kg_per_person' => (string) env('ZAKAT_FITR_KG_PER_PERSON', '2.5'),
-    ],
-
-    /*
-    |--------------------------------------------------------------------------
     | Gold / silver price feed
     |--------------------------------------------------------------------------
     | Which PriceFetcher implementation the daily job uses. "fake" returns mock

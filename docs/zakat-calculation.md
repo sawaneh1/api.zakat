@@ -1,9 +1,10 @@
 # 4. The Zakat calculation engine
 
-`POST /zakat/calculate` computes **every form of Zakat an individual can owe** in
-a single call, and returns a per-category breakdown plus a grand total.
+`POST /zakat/calculate` computes the **yearly Zakat on wealth** in a single call,
+and returns a per-category breakdown plus a grand total. **Zakat al-Fitr is a
+different duty with its own endpoint** (see below).
 
-There are five families of Zakat. A request may include any combination.
+There are four families of yearly Zakat. A request may include any combination.
 
 | Family | Input key(s) | Rate | Result form |
 |--------|--------------|------|-------------|
@@ -11,7 +12,6 @@ There are five families of Zakat. A request may include any combination.
 | **Agricultural produce** | `agriculture[]` | 5% / 7.5% / 10% | cash |
 | **Livestock** | `livestock{}` | classical tables | in-kind (+ optional cash) |
 | **Found treasure (rikaz)** | `treasure_amount` | 20%, no Nisab, no lunar year | cash |
-| **Zakat al-Fitr** | `fitr{ people, price_per_kg? }` | `ZAKAT_FITR_KG_PER_PERSON` (2.5 kg) each | in-kind (+ optional cash) |
 
 `hawl_complete` (optional boolean) stores the giver's answer to "held for a lunar
 year?". It never changes the figures; clients use `false` to show monetary and
@@ -21,6 +21,33 @@ livestock Zakat as not due yet.
 > calculation object (`total_zakatable_amount`, `zakat_due_amount`, `meets_nisab`).
 > **Agriculture and livestock** each appear as an entry in the `items[]` array.
 > `total_due_amount` is the grand total of everything payable in cash.
+
+---
+
+## Zakat al-Fitr (separate)
+
+`GET /zakat/fitr?people=5`
+
+Food for each person in the household, given before the Eid al-Fitr prayer. It has
+no Nisab, no percentage and no lunar year, so it is never added to
+`total_due_amount`; sending `fitr` to `/zakat/calculate` is refused (422).
+
+Each country sets its own `food`, `kg_per_person` and `price_per_person` with
+`PATCH /admin/countries/{code}/fitr` (the owner, or that country's admin). New countries
+start at 2.5 kg of rice and no price; no price means money is not accepted.
+
+```
+total_kg   = people × kg_per_person
+cash_value = people × price_per_person
+```
+
+Someone who pays the money asks the organization to buy the food and give it out for
+them. That is `donation_type: fitr` with `fitr_people`; `amount` must be at least
+`cash_value`. The donation keeps `fitr_people` and `fitr_food_kg` as they were that
+day. `GET /org/fitr` tells an organization how much food it owes for the last 180 days.
+
+It may go to the council, an organization, or a person checked as `poor` or `needy`;
+never to a mosque project or the general fund, and it is never recurring.
 
 ---
 

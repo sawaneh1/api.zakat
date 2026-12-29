@@ -61,6 +61,17 @@ class CountryService
         return $country;
     }
 
+    /** @param  array{food: string, kg_per_person: numeric, price_per_person: numeric|null}  $terms */
+    public function setFitrTerms(Country $country, array $terms, User $admin): Country
+    {
+        $fields = ['fitr_food', 'fitr_kg_per_person', 'fitr_price_per_person'];
+        $old = $country->only($fields);
+        $country->update(array_combine($fields, [$terms['food'], $terms['kg_per_person'], $terms['price_per_person'] ?? null]));
+        $this->audit->log('country.fitr_terms_changed', $country, $old, $country->only($fields), $admin);
+
+        return $country;
+    }
+
     /**
      * Appoint someone to run a country. They choose their own password from the
      * emailed link, so the owner never knows it.

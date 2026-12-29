@@ -201,7 +201,7 @@ gateways the returned donation is already `completed` and includes a signed
 
 | Field | Type | Rules |
 |-------|------|-------|
-| donation_type | enum | required — `zakat` \| `sadaqah` |
+| donation_type | enum | required — `zakat` \| `sadaqah` \| `fitr` |
 | recipient_type | enum | required — `council` \| `seeker` \| `mosque_campaign` \| `split` \| `general_fund` \| `organization` |
 | organization_id | uuid | required when `recipient_type = organization` |
 | campaign_id | uuid | required when recipient is `seeker`/`mosque_campaign` |

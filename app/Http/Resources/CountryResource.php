@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\Country;
+use App\Services\Zakat\FitrZakatCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -29,6 +30,11 @@ class CountryResource extends JsonResource
             'currency' => $this->currency,
             'phone_prefix' => $this->phone_prefix,
             'status' => $this->status,
+            'fitr' => [
+                'food' => $this->fitr_food,
+                'kg_per_person' => FitrZakatCalculator::trim($this->fitr_kg_per_person),
+                'price_per_person' => $this->fitr_price_per_person,
+            ],
             'checklist' => $this->when($this->checklist !== null, $this->checklist),
         ];
     }

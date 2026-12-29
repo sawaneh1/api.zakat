@@ -24,7 +24,8 @@ class InitiateDonationRequest extends FormRequest
         $campaignRecipients = [Donation::RECIPIENT_SEEKER, Donation::RECIPIENT_MOSQUE_CAMPAIGN];
 
         return [
-            'donation_type' => ['required', Rule::in([Donation::TYPE_ZAKAT, Donation::TYPE_SADAQAH])],
+            'donation_type' => ['required', Rule::in(Donation::TYPES)],
+            'fitr_people' => ['nullable', 'required_if:donation_type,'.Donation::TYPE_FITR, 'integer', 'min:1', 'max:1000'],
             'recipient_type' => ['required', Rule::in([
                 Donation::RECIPIENT_COUNCIL,
                 Donation::RECIPIENT_SEEKER,

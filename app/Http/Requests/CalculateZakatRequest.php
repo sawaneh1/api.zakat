@@ -50,10 +50,8 @@ class CalculateZakatRequest extends FormRequest
             // --- Found buried treasure (rikaz, 20%) ---
             'treasure_amount' => ['nullable', 'numeric', 'min:0'],
 
-            // --- Zakat al-Fitr (one sa' of staple food per person) ---
-            'fitr' => ['nullable', 'array'],
-            'fitr.people' => ['required_with:fitr', 'integer', 'min:1', 'max:1000'],
-            'fitr.price_per_kg' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+            // Zakat al-Fitr is a different duty with its own endpoint.
+            'fitr' => ['prohibited'],
 
             // Has the wealth been held for a full lunar year? (stored, not computed on)
             'hawl_complete' => ['nullable', 'boolean'],
@@ -61,6 +59,12 @@ class CalculateZakatRequest extends FormRequest
             // Only used for guest calculations (ignored when authenticated).
             'guest_name' => ['nullable', 'string', 'max:255'],
         ];
+    }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['fitr.prohibited' => 'Zakat al-Fitr is worked out on its own: use /zakat/fitr.'];
     }
 
     public function currency(): string

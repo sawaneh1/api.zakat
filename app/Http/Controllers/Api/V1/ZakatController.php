@@ -8,7 +8,9 @@ use App\Http\Requests\CalculateZakatRequest;
 use App\Http\Resources\NisabRateResource;
 use App\Http\Resources\ZakatCalculationResource;
 use App\Services\NisabService;
+use App\Services\Zakat\FitrZakatCalculator;
 use App\Services\ZakatCalculatorService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
@@ -39,6 +41,16 @@ class ZakatController extends Controller
         );
 
         return new ZakatCalculationResource($calculation->load('nisabRate', 'items'));
+    }
+
+    /** Public: Zakat al-Fitr for a household, on this country's terms. Stores nothing. */
+    public function fitr(Request $request, FitrZakatCalculator $fitr): JsonResponse
+    {
+        $data = $request->validate(['people' => ['nullable', 'integer', 'min:1', 'max:1000']]);
+
+        return response()->json([
+            'data' => $fitr->calculate(app(CurrentCountry::class)->country(), (int) ($data['people'] ?? 1)),
+        ]);
     }
 
     /** Requires auth. */

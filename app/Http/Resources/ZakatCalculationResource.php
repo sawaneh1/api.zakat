@@ -33,7 +33,8 @@ class ZakatCalculationResource extends JsonResource
             // false = the giver said a lunar year has not passed yet, so money and
             // livestock Zakat is not due today. Informational only.
             'hawl_complete' => $this->hawl_complete,
-            // Per-category breakdown for agriculture, livestock, treasure and fitr.
+            // Per-category breakdown for agriculture, livestock and treasure
+            // (and fitr on calculations made before it became a separate duty).
             'items' => ZakatCalculationItemResource::collection($this->whenLoaded('items')),
             'nisab_rate' => new NisabRateResource($this->whenLoaded('nisabRate')),
             'created_at' => $this->created_at,

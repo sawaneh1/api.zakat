@@ -92,7 +92,7 @@ class LedgerService
                 'amount' => $net,
                 'currency' => $donation->currency,
                 'donation_id' => $donation->id,
-                'description' => ucfirst($donation->donation_type).' donation',
+                'description' => $donation->typeLabel().' donation',
             ]);
         }
     }

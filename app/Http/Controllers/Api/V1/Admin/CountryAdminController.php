@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-/** Reading is for any admin; every change is owner-only (see routes). */
+/** Every change is owner-only (see routes), except a country's own Zakat al-Fitr terms. */
 class CountryAdminController extends Controller
 {
     public function __construct(private readonly CountryService $countries)
@@ -52,6 +52,20 @@ class CountryAdminController extends Controller
         $data = $request->validate(['status' => ['required', Rule::in([Country::STATUS_OPEN, Country::STATUS_PAUSED])]]);
 
         return $this->withChecklist($this->countries->changeStatus($country, $data['status'], $request->user()));
+    }
+
+    /** The owner, or an admin of that same country. */
+    public function fitr(Request $request, Country $country): CountryResource
+    {
+        $user = $request->user();
+        abort_unless($user->isSuperAdmin() || $user->country_code === $country->code, 403);
+        $data = $request->validate([
+            'food' => ['required', 'string', 'max:60'],
+            'kg_per_person' => ['required', 'numeric', 'min:0.5', 'max:10'],
+            'price_per_person' => ['nullable', 'numeric', 'min:0.01', 'max:1000000000'],
+        ]);
+
+        return $this->withChecklist($this->countries->setFitrTerms($country, $data, $user));
     }
 
     public function inviteAdmin(Request $request, Country $country): JsonResponse

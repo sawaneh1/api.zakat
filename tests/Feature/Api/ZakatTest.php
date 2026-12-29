@@ -172,21 +172,27 @@ class ZakatTest extends TestCase
     }
 
     #[Test]
-    public function zakat_al_fitr_is_food_per_person_with_an_optional_cash_value(): void
+    public function zakat_al_fitr_is_worked_out_alone_and_needs_no_nisab(): void
     {
-        config(['zakat.fitr.kg_per_person' => '2.5']);
+        \App\Models\NisabRate::query()->delete();
 
-        $this->postJson('/api/v1/zakat/calculate', ['fitr' => ['people' => 5]])
-            ->assertCreated()
-            ->assertJsonPath('data.items.0.category', 'fitr')
-            ->assertJsonPath('data.items.0.due_in_kind', '12.5 kg of staple food')
-            ->assertJsonPath('data.items.0.cash_equivalent', null)
-            ->assertJsonPath('data.total_due_amount', '0.00');
+        $this->getJson('/api/v1/zakat/fitr?people=5')->assertOk()
+            ->assertJsonPath('data.food', 'rice')
+            ->assertJsonPath('data.total_kg', '12.5')
+            ->assertJsonPath('data.cash_value', '1000.00');
 
-        $this->postJson('/api/v1/zakat/calculate', ['fitr' => ['people' => 4, 'price_per_kg' => 40]])
-            ->assertCreated()
-            ->assertJsonPath('data.items.0.cash_equivalent', '400.00')
-            ->assertJsonPath('data.total_due_amount', '400.00');
+        \App\Models\Country::query()->whereKey('GM')->update(['fitr_price_per_person' => null]);
+        $this->getJson('/api/v1/zakat/fitr?people=5')->assertOk()->assertJsonPath('data.cash_value', null);
+
+        $this->getJson('/api/v1/zakat/fitr?people=0')->assertUnprocessable();
+        $this->assertDatabaseCount('zakat_calculations', 0);
+    }
+
+    #[Test]
+    public function zakat_al_fitr_cannot_be_mixed_into_yearly_zakat(): void
+    {
+        $this->postJson('/api/v1/zakat/calculate', ['cash_amount' => 50000, 'fitr' => ['people' => 5]])
+            ->assertUnprocessable()->assertJsonValidationErrors('fitr');
     }
 
     #[Test]

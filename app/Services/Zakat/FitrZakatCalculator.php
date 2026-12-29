@@ -2,36 +2,34 @@
 
 namespace App\Services\Zakat;
 
-use App\Models\ZakatCalculationItem;
+use App\Models\Country;
 
 /**
- * Zakat al-Fitr: one sa' of staple food for every person in the household, due
- * before the Eid al-Fitr prayer. There is no wealth nisab and no rate.
+ * Zakat al-Fitr: staple food for every person in the household, due before the
+ * Eid al-Fitr prayer. It is a separate duty from yearly Zakat: there is no Nisab,
+ * no percentage and no lunar year, so it is never added to it.
  *
- * It is owed as food. When the giver supplies a price per kg, an approximate
- * cash equivalent is returned as well.
+ * Each country sets its own food, weight and price. Someone who pays the price is
+ * asking the organization to buy that food and give it out for them.
  */
 class FitrZakatCalculator
 {
-    public function __construct(private readonly string $kgPerPerson)
+    /**
+     * @return array{people: int, food: string, kg_per_person: string, total_kg: string, price_per_person: string|null, cash_value: string|null, currency: string}
+     */
+    public function calculate(Country $country, int $people): array
     {
-    }
+        $price = $country->fitr_price_per_person;
 
-    public function calculate(int $people, ?string $pricePerKg = null): CategoryResult
-    {
-        $kg = bcmul((string) $people, $this->kgPerPerson, 2);
-        $cash = $pricePerKg !== null && bccomp($pricePerKg, '0', 4) > 0
-            ? bcadd(bcmul($kg, $pricePerKg, 6), '0.005', 2)
-            : null;
-
-        return new CategoryResult(
-            category: ZakatCalculationItem::CATEGORY_FITR,
-            meetsNisab: $people > 0,
-            inputs: ['people' => $people, 'price_per_kg' => $pricePerKg, 'kg_per_person' => $this->kgPerPerson],
-            label: 'Zakat al-Fitr',
-            dueInKind: self::trim($kg).' kg of staple food',
-            cashEquivalent: $cash,
-        );
+        return [
+            'people' => $people,
+            'food' => $country->fitr_food,
+            'kg_per_person' => self::trim($country->fitr_kg_per_person),
+            'total_kg' => self::trim(bcmul((string) $people, $country->fitr_kg_per_person, 2)),
+            'price_per_person' => $price,
+            'cash_value' => $price === null ? null : bcmul((string) $people, $price, 2),
+            'currency' => $country->currency,
+        ];
     }
 
     /** "10.00" → "10", "7.50" → "7.5". */

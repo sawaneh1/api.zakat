@@ -28,6 +28,7 @@ use App\Http\Controllers\Api\V1\Admin\PayoutAdminController;
 use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\MosqueController;
 use App\Http\Controllers\Api\V1\OrganizationController;
+use App\Http\Controllers\Api\V1\OrgFitrController;
 use App\Http\Controllers\Api\V1\ZakatController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,6 +63,7 @@ Route::prefix('v1')->group(function () {
         Route::get('nisab-current', [ZakatController::class, 'nisabCurrent'])->name('nisab-current');
         Route::post('calculate', [ZakatController::class, 'calculate'])
             ->middleware('throttle:calculations')->name('calculate');
+        Route::get('fitr', [ZakatController::class, 'fitr'])->name('fitr');
         Route::get('calculations/history', [ZakatController::class, 'history'])
             ->middleware('auth:sanctum')->name('history');
     });
@@ -146,6 +148,9 @@ Route::prefix('v1')->group(function () {
         Route::get('cash-payments', [CashPaymentController::class, 'index'])->name('cash-payments.index');
         Route::post('cash-payments', [CashPaymentController::class, 'store'])->name('cash-payments.store');
 
+        // Food to buy and give out before Eid for people who paid their Zakat al-Fitr
+        Route::get('fitr', OrgFitrController::class)->name('fitr');
+
         // Collector management (org admins)
         Route::get('collectors', [CollectorController::class, 'index'])->name('collectors.index');
         Route::post('collectors', [CollectorController::class, 'store'])->name('collectors.store');
@@ -187,6 +192,7 @@ Route::prefix('v1')->group(function () {
     Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'admin'])->group(function () {
         // Countries (only the platform owner can change them)
         Route::get('countries', [CountryAdminController::class, 'index'])->name('countries.index');
+        Route::patch('countries/{country}/fitr', [CountryAdminController::class, 'fitr'])->name('countries.fitr');
         Route::middleware('owner')->group(function () {
             Route::post('countries', [CountryAdminController::class, 'store'])->name('countries.store');
             Route::post('countries/{country}/status', [CountryAdminController::class, 'status'])->name('countries.status');

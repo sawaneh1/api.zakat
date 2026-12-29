@@ -160,9 +160,7 @@ class JokoorGateway implements PaymentGatewayInterface
 
     private function description(Donation $donation): string
     {
-        return $donation->donation_type === Donation::TYPE_ZAKAT
-            ? 'MyZakat — Zakat payment'
-            : 'MyZakat — Sadaqah donation';
+        return 'MyZakat — '.$donation->typeLabel().($donation->donation_type === Donation::TYPE_SADAQAH ? ' donation' : ' payment');
     }
 
     private function returnUrl(string $key, Donation $donation): ?string

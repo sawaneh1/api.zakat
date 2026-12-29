@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Services\Zakat\FitrZakatCalculator;
 use App\Models\Country;
 use App\Models\ZakatCalculation;
 use App\Support\CurrentCountry;
@@ -297,6 +298,10 @@ class DonationService
     {
         $isAnonymous = (bool) ($data['is_anonymous'] ?? false);
         $type = $data['donation_type'];
+        $country = Country::query()->findOrFail($data['country_code']);
+        $fitr = $type === Donation::TYPE_FITR
+            ? (new FitrZakatCalculator())->calculate($country, (int) $data['fitr_people'])
+            : null;
         $recipientType = $data['recipient_type'];
         $directsToCampaign = in_array(
             $recipientType,
@@ -310,6 +315,8 @@ class DonationService
             'guest_name' => ($user || $isAnonymous) ? null : ($data['guest_name'] ?? null),
             'is_anonymous' => $isAnonymous,
             'donation_type' => $type,
+            'fitr_people' => $fitr['people'] ?? null,
+            'fitr_food_kg' => $fitr['total_kg'] ?? null,
             // zakat_calculation_id only meaningful for zakat donations.
             'zakat_calculation_id' => $type === Donation::TYPE_ZAKAT
                 ? ($data['zakat_calculation_id'] ?? null)
@@ -318,11 +325,12 @@ class DonationService
             'campaign_id' => $directsToCampaign ? ($data['campaign_id'] ?? null) : null,
             'organization_id' => $recipientType === Donation::RECIPIENT_ORGANIZATION ? $data['organization_id'] : null,
             'amount' => $data['amount'],
-            'currency' => Country::query()->findOrFail($data['country_code'])->currency,
+            'currency' => $country->currency,
             'country_code' => $data['country_code'],
             'payment_method' => $data['payment_method'],
             'status' => Donation::STATUS_PENDING,
-            'is_recurring' => (bool) ($data['is_recurring'] ?? false),
+            // Zakat al-Fitr is given once, at the end of Ramadan.
+            'is_recurring' => $type !== Donation::TYPE_FITR && ($data['is_recurring'] ?? false),
         ];
     }
 
@@ -362,6 +370,26 @@ class DonationService
             && ! ZakatCalculation::query()->where('country_code', $country->code)->whereKey($data['zakat_calculation_id'])->exists()) {
             throw new InvalidDonationException('That Zakat calculation belongs to another country.');
         }
+        if ($data['donation_type'] === Donation::TYPE_FITR) {
+            $this->guardFitrAmount($data, $country);
+        }
+    }
+
+    /**
+     * The money must be enough to buy the food for everyone it is given for.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function guardFitrAmount(array $data, Country $country): void
+    {
+        $due = (new FitrZakatCalculator())->calculate($country, (int) ($data['fitr_people'] ?? 0))['cash_value'];
+
+        if ($due === null) {
+            throw new InvalidDonationException("Zakat al-Fitr is given as food in {$country->name}, not as money.");
+        }
+        if (empty($data['fitr_people']) || bccomp((string) $data['amount'], $due, 2) < 0) {
+            throw new InvalidDonationException("Zakat al-Fitr for this many people is at least {$country->currency} {$due}.");
+        }
     }
 
     /**
@@ -379,6 +407,10 @@ class DonationService
             throw new InvalidDonationException(
                 'Zakat cannot be sent to the general fund — only Sadaqah may use general_fund.'
             );
+        }
+
+        if ($type === Donation::TYPE_FITR && $recipientType === Donation::RECIPIENT_MOSQUE_CAMPAIGN) {
+            throw new InvalidDonationException('Zakat al-Fitr is for poor people, not for mosque projects.');
         }
 
         if (in_array($recipientType, [Donation::RECIPIENT_SEEKER, Donation::RECIPIENT_MOSQUE_CAMPAIGN], true)) {
@@ -425,6 +457,11 @@ class DonationService
         if ($type === Donation::TYPE_ZAKAT && ! $campaign->accepts_zakat) {
             throw new InvalidDonationException('This campaign does not accept Zakat.');
         }
+
+        if ($type === Donation::TYPE_FITR
+            && (! $campaign->accepts_zakat || ! in_array($campaign->zakat_category, ['poor', 'needy'], true))) {
+            throw new InvalidDonationException('Zakat al-Fitr can only go to a person checked as poor or needy.');
+        }
     }
 
     /**
@@ -437,6 +474,9 @@ class DonationService
         foreach ($data['splits'] as $split) {
             if ($split['target_type'] === DonationSplit::TARGET_GENERAL_FUND && $type !== Donation::TYPE_SADAQAH) {
                 throw new InvalidDonationException('Zakat cannot be sent to the general fund — only Sadaqah may use general_fund.');
+            }
+            if ($split['target_type'] === DonationSplit::TARGET_MOSQUE_CAMPAIGN && $type === Donation::TYPE_FITR) {
+                throw new InvalidDonationException('Zakat al-Fitr is for poor people, not for mosque projects.');
             }
             if (in_array($split['target_type'], [DonationSplit::TARGET_SEEKER, DonationSplit::TARGET_MOSQUE_CAMPAIGN], true)) {
                 $this->guardCampaignRecipient(

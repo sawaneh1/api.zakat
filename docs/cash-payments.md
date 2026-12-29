@@ -31,7 +31,7 @@ organization (or a `super_admin`).
 | Field | Type | Rules |
 |-------|------|-------|
 | organization_id | uuid | required — the org receiving the cash (must be yours) |
-| donation_type | enum | required — `zakat` \| `sadaqah` |
+| donation_type | enum | required — `zakat` \| `sadaqah` \| `fitr` |
 | recipient_type | enum | required — `council` \| `seeker` \| `mosque_campaign` \| `general_fund` |
 | campaign_id | uuid | required for `seeker`/`mosque_campaign` |
 | amount | number | required, > 0 |

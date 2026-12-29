@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Services\Zakat\FitrZakatCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\URL;
@@ -28,6 +29,9 @@ class DonationResource extends JsonResource
             // Null when the donor named no one, or the relation was not loaded.
             'recipient_name' => $this->resource->relationLoaded('organization') ? $this->organization?->name : null,
             'zakat_calculation_id' => $this->zakat_calculation_id,
+            // Zakat al-Fitr only: how many people it is for, and the food owed for them.
+            'fitr_people' => $this->fitr_people,
+            'fitr_food_kg' => $this->fitr_food_kg === null ? null : FitrZakatCalculator::trim($this->fitr_food_kg),
             'amount' => $this->amount,
             'currency' => $this->currency,
             'payment_method' => $this->payment_method,

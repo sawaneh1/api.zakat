@@ -15,11 +15,17 @@ class Country extends Model
     protected $keyType = 'string';
     public $incrementing = false;
 
-    protected $fillable = ['code', 'name', 'currency', 'phone_prefix', 'status', 'opened_at'];
+    // The same as the column defaults, so a country just created has them too.
+    protected $attributes = ['fitr_food' => 'rice', 'fitr_kg_per_person' => '2.50'];
+
+    protected $fillable = [
+        'code', 'name', 'currency', 'phone_prefix', 'status', 'opened_at',
+        'fitr_food', 'fitr_kg_per_person', 'fitr_price_per_person',
+    ];
 
     protected function casts(): array
     {
-        return ['opened_at' => 'datetime'];
+        return ['opened_at' => 'datetime', 'fitr_kg_per_person' => 'decimal:2', 'fitr_price_per_person' => 'decimal:2'];
     }
 
     public function isOpen(): bool

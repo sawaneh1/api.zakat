@@ -101,7 +101,7 @@ One row per non-monetary category (agriculture + each livestock species).
 | user_id | uuid → users, **nullable** | null = guest |
 | guest_name | string, nullable | only if user_id null and not anonymous |
 | is_anonymous | boolean | if true, name is never stored/shown |
-| donation_type | enum | `zakat`, `sadaqah` |
+| donation_type | enum | `zakat`, `sadaqah`, `fitr` |
 | zakat_calculation_id | uuid → zakat_calculations, nullable | set only for zakat |
 | recipient_type | enum | `council`, `seeker`, `mosque_campaign`, `split`, `general_fund` |
 | campaign_id | uuid → campaigns, nullable | for `seeker` / `mosque_campaign` |
@@ -313,7 +313,7 @@ See [cash-payments.md](./cash-payments.md).
 | collection.status | `requested`, `scheduled`, `in_progress`, `collected`, `received`, `verified`, `distributed`, `cancelled` |
 | nisab.status | `active`, `superseded`, `pending_review` |
 | nisab.source | `manual`, `auto_fetched` |
-| donation.type | `zakat`, `sadaqah` |
+| donation.type | `zakat`, `sadaqah`, `fitr` |
 | donation.recipient_type | `council`, `seeker`, `mosque_campaign`, `split`, `general_fund` |
 | donation.payment_method | `qmoney`, `wave`, `afromoney`, `yoona`, `nafa_wallet`, `card`, `bank_transfer`, `cash` |
 | donation.status | `pending`, `completed`, `failed`, `refunded` |

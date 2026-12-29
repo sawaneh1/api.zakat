@@ -44,6 +44,7 @@ class CashPaymentService
             // the recorder, never the donor.
             $donation = $this->donations->initiate([
                 'donation_type' => $data['donation_type'],
+                'fitr_people' => $data['fitr_people'] ?? null,
                 'recipient_type' => $data['recipient_type'],
                 'campaign_id' => $data['campaign_id'] ?? null,
                 'organization_id' => $org->id,
