@@ -12,6 +12,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->api(prepend: [\App\Http\Middleware\UseTokenGuard::class]);
         $middleware->alias([
             'admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
         ]);

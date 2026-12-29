@@ -24,11 +24,13 @@ class ZakatCalculation extends Model
         'silver_grams',
         'investments_amount',
         'business_assets_amount',
+        'receivables_amount',
         'debts_amount',
         'total_zakatable_amount',
         'zakat_due_amount',
         'total_due_amount',
         'meets_nisab',
+        'hawl_complete',
     ];
 
     protected function casts(): array
@@ -39,11 +41,13 @@ class ZakatCalculation extends Model
             'silver_grams' => 'decimal:4',
             'investments_amount' => 'decimal:2',
             'business_assets_amount' => 'decimal:2',
+            'receivables_amount' => 'decimal:2',
             'debts_amount' => 'decimal:2',
             'total_zakatable_amount' => 'decimal:2',
             'zakat_due_amount' => 'decimal:2',
             'total_due_amount' => 'decimal:2',
             'meets_nisab' => 'boolean',
+            'hawl_complete' => 'boolean',
             'created_at' => 'datetime',
         ];
     }

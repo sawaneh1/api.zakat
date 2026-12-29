@@ -102,6 +102,24 @@ class AuthTest extends TestCase
     }
 
     #[Test]
+    public function the_reset_email_links_to_the_web_app(): void
+    {
+        \Illuminate\Support\Facades\Notification::fake();
+        config(['app.frontend_url' => 'https://myzakat.test']);
+        $user = User::factory()->create(['email' => 'reset@example.com']);
+
+        $this->postJson('/api/v1/auth/forgot-password', ['email' => 'reset@example.com'])->assertOk();
+
+        \Illuminate\Support\Facades\Notification::assertSentTo($user, \Illuminate\Auth\Notifications\ResetPassword::class,
+            function ($notification) use ($user) {
+                $url = $notification->toMail($user)->actionUrl;
+
+                return str_starts_with($url, 'https://myzakat.test/reset-password?token=')
+                    && str_contains($url, 'email=reset%40example.com');
+            });
+    }
+
+    #[Test]
     public function forgot_password_returns_a_generic_message(): void
     {
         $this->postJson('/api/v1/auth/forgot-password', ['email' => 'nobody@example.com'])

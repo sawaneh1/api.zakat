@@ -19,6 +19,7 @@ class UserResource extends JsonResource
             'email' => $this->email,
             'phone' => $this->phone,
             'role' => $this->role,
+            'organization_id' => $this->organization_id,
             'email_verified_at' => $this->email_verified_at,
             'created_at' => $this->created_at,
         ];

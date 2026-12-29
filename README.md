@@ -5,6 +5,14 @@ Expo/React Native mobile). Built to the attached System Architecture spec:
 guest-friendly Zakat/Sadaqah giving, admin-managed Nisab, and pluggable local
 payment providers.
 
+## 📖 Full documentation
+
+Comprehensive, client-facing API docs live in **[`docs/`](./docs/)** — start at
+[`docs/README.md`](./docs/README.md). They explain what the platform does and how
+to call every endpoint, for anyone building the web app, admin panel, or mobile
+app. An importable Insomnia collection is at
+[`docs/myzakat.insomnia.yaml`](./docs/myzakat.insomnia.yaml).
+
 ## Stack
 
 - **Laravel 12** (PHP 8.2) — REST API under `/api/v1`
@@ -54,7 +62,7 @@ Route → FormRequest (validation) → Controller (thin) → Service (business l
 
 Both are behind interfaces so swapping in real logic never touches business code:
 
-- **Payments** — every gateway completes immediately (`PAYMENT_DRIVER=fake`).
+- **Payments** — `PAYMENT_DRIVER=fake` completes instantly (dev). `PAYMENT_DRIVER=jokoor` uses **Jokoor Pay** for real (see `docs/integrations.md`).
 - **Gold/silver prices** — `FakePriceFetcher` returns mock prices
   (`PRICE_FETCH_DRIVER=fake`).
 
@@ -65,7 +73,7 @@ cp .env.example .env
 php artisan key:generate
 # set your Postgres credentials in .env, then:
 php artisan migrate --seed        # seeds default GMD Nisab + the Council
-php artisan test                  # 76 tests
+php artisan test                  # 201 tests
 php artisan serve
 ```
 

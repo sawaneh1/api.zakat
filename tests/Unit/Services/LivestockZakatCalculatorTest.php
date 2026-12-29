@@ -122,6 +122,15 @@ class LivestockZakatCalculatorTest extends TestCase
     }
 
     #[Test]
+    public function small_camel_herds_are_priced_in_sheep_never_in_camels(): void
+    {
+        // 10 camels owe 2 sheep: 2 x 5,000 — not 2 x 45,000.
+        $this->assertSame('10000.00', $this->calc->calculate('camel', 10, '45000', '5000')->cashEquivalent);
+        $this->assertNull($this->calc->calculate('camel', 24, '45000')->cashEquivalent);
+        $this->assertSame('45000.00', $this->calc->calculate('camel', 25, '45000', '5000')->cashEquivalent);
+    }
+
+    #[Test]
     public function it_leaves_cash_equivalent_null_when_no_value_is_given(): void
     {
         $result = $this->calc->calculate('sheep', 40, null);

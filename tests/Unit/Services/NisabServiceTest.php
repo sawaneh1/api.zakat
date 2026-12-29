@@ -20,7 +20,7 @@ class NisabServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->service = new NisabService();
+        $this->service = app(NisabService::class);
     }
 
     #[Test]

@@ -59,4 +59,20 @@ class UserFactory extends Factory
     {
         return $this->state(fn () => ['role' => User::ROLE_INDIVIDUAL_SEEKER]);
     }
+
+    public function orgAdmin(?string $organizationId = null): static
+    {
+        return $this->state(fn () => [
+            'role' => User::ROLE_ORG_ADMIN,
+            'organization_id' => $organizationId ?? \App\Models\Organization::factory(),
+        ]);
+    }
+
+    public function collector(?string $organizationId = null): static
+    {
+        return $this->state(fn () => [
+            'role' => User::ROLE_COLLECTOR,
+            'organization_id' => $organizationId ?? \App\Models\Organization::factory(),
+        ]);
+    }
 }

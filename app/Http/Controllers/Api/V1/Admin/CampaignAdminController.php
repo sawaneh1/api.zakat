@@ -7,11 +7,26 @@ use App\Http\Resources\CampaignResource;
 use App\Models\Campaign;
 use App\Services\CampaignApprovalService;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CampaignAdminController extends Controller
 {
     public function __construct(private readonly CampaignApprovalService $approvals)
     {
+    }
+
+    /** All campaigns regardless of status, optionally filtered. */
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $this->authorize('moderate', Campaign::class);
+
+        $campaigns = Campaign::query()
+            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
+            ->when($request->filled('type'), fn ($q) => $q->where('type', $request->query('type')))
+            ->latest()
+            ->paginate(20);
+
+        return CampaignResource::collection($campaigns);
     }
 
     public function approve(Request $request, Campaign $campaign): CampaignResource

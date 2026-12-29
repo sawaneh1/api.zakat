@@ -37,6 +37,11 @@ resources:
       nisab_id: ""
       donation_id: ""
       user_id: ""
+      lesson_id: ""
+      lesson_slug: "what-is-zakat"
+      organization_id: ""
+      collection_id: ""
+      collection_reference: ""
     metaSortKey: 0
 
   # ============================================================================
@@ -745,3 +750,557 @@ resources:
     headers:
       - { name: Accept, value: application/json }
     authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  # ============================================================================
+  # 8. LESSONS & FAQ (Zakat education)
+  # ============================================================================
+  - _id: fld_lessons
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 8. Lessons & FAQ
+    metaSortKey: 800
+
+  - _id: req_lessons_list
+    _type: request
+    parentId: fld_lessons
+    name: List lessons (public)
+    method: GET
+    url: "{{ _.base_url }}/lessons"
+    metaSortKey: 801
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_lessons_show
+    _type: request
+    parentId: fld_lessons
+    name: Show lesson by slug (public)
+    method: GET
+    url: "{{ _.base_url }}/lessons/{{ _.lesson_slug }}"
+    metaSortKey: 802
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_faqs_list
+    _type: request
+    parentId: fld_lessons
+    name: General FAQ feed (public)
+    method: GET
+    url: "{{ _.base_url }}/faqs"
+    metaSortKey: 803
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_admin_lessons_list
+    _type: request
+    parentId: fld_lessons
+    name: Admin — list lessons (incl. drafts)
+    method: GET
+    url: "{{ _.base_url }}/admin/lessons"
+    metaSortKey: 804
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_lessons_create
+    _type: request
+    parentId: fld_lessons
+    name: Admin — create lesson (with FAQs) -> copy id to env.lesson_id
+    method: POST
+    url: "{{ _.base_url }}/admin/lessons"
+    metaSortKey: 805
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "title": "Understanding the Nisab",
+          "category": "nisab",
+          "excerpt": "The threshold that makes Zakat due.",
+          "body": "The **Nisab** is the minimum wealth you must own before Zakat is due...",
+          "notes": "Based on 87.48g gold / 612.36g silver.",
+          "is_published": true,
+          "position": 1,
+          "faqs": [
+            { "question": "What is the Nisab?", "answer": "The minimum threshold of wealth." },
+            { "question": "Gold or silver?", "answer": "The lower of the two values." }
+          ]
+        }
+
+  - _id: req_admin_lessons_show
+    _type: request
+    parentId: fld_lessons
+    name: Admin — show lesson (by id)
+    method: GET
+    url: "{{ _.base_url }}/admin/lessons/{{ _.lesson_id }}"
+    metaSortKey: 806
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_lessons_update
+    _type: request
+    parentId: fld_lessons
+    name: Admin — update lesson (faqs array REPLACES the set)
+    method: PATCH
+    url: "{{ _.base_url }}/admin/lessons/{{ _.lesson_id }}"
+    metaSortKey: 807
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "excerpt": "Updated summary.",
+          "is_published": true,
+          "faqs": [
+            { "question": "Does the Nisab change?", "answer": "Yes, with gold/silver prices." }
+          ]
+        }
+
+  - _id: req_admin_lessons_delete
+    _type: request
+    parentId: fld_lessons
+    name: Admin — delete lesson
+    method: DELETE
+    url: "{{ _.base_url }}/admin/lessons/{{ _.lesson_id }}"
+    metaSortKey: 808
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  # ============================================================================
+  # 9. ORGANIZATIONS & AUDIT
+  # ============================================================================
+  - _id: fld_orgs
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 9. Organizations & Audit
+    metaSortKey: 900
+
+  - _id: req_orgs_list
+    _type: request
+    parentId: fld_orgs
+    name: Directory — list active orgs (public)
+    method: GET
+    url: "{{ _.base_url }}/organizations"
+    metaSortKey: 901
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_orgs_show
+    _type: request
+    parentId: fld_orgs
+    name: Show org by slug (public)
+    method: GET
+    url: "{{ _.base_url }}/organizations/supreme-islamic-council-of-the-gambia"
+    metaSortKey: 902
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_orgs_centers
+    _type: request
+    parentId: fld_orgs
+    name: Org collection centers (public)
+    method: GET
+    url: "{{ _.base_url }}/organizations/supreme-islamic-council-of-the-gambia/centers"
+    metaSortKey: 903
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_orgs_register
+    _type: request
+    parentId: fld_orgs
+    name: Register org (auth) -> copy id to env.organization_id
+    method: POST
+    url: "{{ _.base_url }}/organizations"
+    metaSortKey: 904
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "name": "Kanifing Zakat Trust",
+          "email": "info@kzt.gm",
+          "phone": "+2203000000",
+          "address": "Kanifing, The Gambia",
+          "latitude": 13.45,
+          "longitude": -16.68,
+          "services": ["zakat_collection", "in_kind_collection"],
+          "areas_served": ["Kanifing"],
+          "accepts_in_kind": true
+        }
+
+  - _id: req_orgs_update
+    _type: request
+    parentId: fld_orgs
+    name: Update org (org_admin) — login orgadmin@myzakat.test first
+    method: PATCH
+    url: "{{ _.base_url }}/organizations/{{ _.organization_id }}"
+    metaSortKey: 905
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        { "phone": "+2201112222", "website": "https://kzt.gm" }
+
+  - _id: req_orgs_center_add
+    _type: request
+    parentId: fld_orgs
+    name: Add collection center (org_admin)
+    method: POST
+    url: "{{ _.base_url }}/organizations/{{ _.organization_id }}/centers"
+    metaSortKey: 906
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "name": "Serrekunda Branch",
+          "address": "Serrekunda",
+          "latitude": 13.44,
+          "longitude": -16.67,
+          "phone": "+2203111111"
+        }
+
+  - _id: req_admin_orgs_list
+    _type: request
+    parentId: fld_orgs
+    name: Admin — list all orgs (incl. pending)
+    method: GET
+    url: "{{ _.base_url }}/admin/organizations"
+    metaSortKey: 907
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_orgs_approve
+    _type: request
+    parentId: fld_orgs
+    name: Admin — approve org
+    method: POST
+    url: "{{ _.base_url }}/admin/organizations/{{ _.organization_id }}/approve"
+    metaSortKey: 908
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_orgs_suspend
+    _type: request
+    parentId: fld_orgs
+    name: Admin — suspend org
+    method: POST
+    url: "{{ _.base_url }}/admin/organizations/{{ _.organization_id }}/suspend"
+    metaSortKey: 909
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  - _id: req_admin_audit
+    _type: request
+    parentId: fld_orgs
+    name: Admin — audit log
+    method: GET
+    url: "{{ _.base_url }}/admin/audit-logs"
+    metaSortKey: 910
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.admin_token }}" }
+
+  # ============================================================================
+  # 10. IN-KIND COLLECTIONS
+  # ============================================================================
+  - _id: fld_coll
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 10. In-kind Collections
+    metaSortKey: 1000
+
+  - _id: req_coll_pickup
+    _type: request
+    parentId: fld_coll
+    name: Request pickup (guest) -> copy id/reference to env
+    method: POST
+    url: "{{ _.base_url }}/collections"
+    metaSortKey: 1001
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "organization_id": "{{ _.organization_id }}",
+          "method": "pickup",
+          "contact_phone": "+2203001234",
+          "address": "Farm Road, Brikama",
+          "latitude": 13.27,
+          "longitude": -16.64,
+          "preferred_date": "2026-08-01",
+          "notes": "Green gate, ask for Modou.",
+          "goods": [
+            { "category": "livestock", "description": "Goats", "quantity": 5, "unit": "head" }
+          ]
+        }
+
+  - _id: req_coll_track
+    _type: request
+    parentId: fld_coll
+    name: Track by reference (public)
+    method: GET
+    url: "{{ _.base_url }}/collections/{{ _.collection_reference }}"
+    metaSortKey: 1002
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_coll_confirm
+    _type: request
+    parentId: fld_coll
+    name: Payer confirm (by reference)
+    method: POST
+    url: "{{ _.base_url }}/collections/{{ _.collection_reference }}/confirm"
+    metaSortKey: 1003
+    headers:
+      - { name: Accept, value: application/json }
+
+  - _id: req_coll_org_list
+    _type: request
+    parentId: fld_coll
+    name: Org — list collections (login orgadmin@myzakat.test)
+    method: GET
+    url: "{{ _.base_url }}/org/collections"
+    metaSortKey: 1004
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_coll_schedule
+    _type: request
+    parentId: fld_coll
+    name: Org — schedule + assign collector
+    method: POST
+    url: "{{ _.base_url }}/org/collections/{{ _.collection_id }}/transition"
+    metaSortKey: 1005
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "status": "scheduled",
+          "scheduled_at": "2026-08-01 10:00:00",
+          "assigned_collector_id": "{{ _.user_id }}"
+        }
+
+  - _id: req_coll_collected
+    _type: request
+    parentId: fld_coll
+    name: Collector — mark collected (weight/value)
+    method: POST
+    url: "{{ _.base_url }}/org/collections/{{ _.collection_id }}/transition"
+    metaSortKey: 1006
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "status": "collected",
+          "estimated_weight": 120.5,
+          "estimated_value": 45000,
+          "collector_notes": "Two healthy goats collected."
+        }
+
+  - _id: req_coll_photo
+    _type: request
+    parentId: fld_coll
+    name: Collector — add evidence photo
+    method: POST
+    url: "{{ _.base_url }}/org/collections/{{ _.collection_id }}/photos"
+    metaSortKey: 1007
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        { "url": "https://example.com/goats.jpg", "caption": "Collected goats" }
+
+  - _id: req_coll_verify
+    _type: request
+    parentId: fld_coll
+    name: Org — received / verified / distributed (repeat, change status)
+    method: POST
+    url: "{{ _.base_url }}/org/collections/{{ _.collection_id }}/transition"
+    metaSortKey: 1008
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        { "status": "verified" }
+
+  # ============================================================================
+  # 11. CASH PAYMENTS (org staff)
+  # ============================================================================
+  - _id: fld_cash
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 11. Cash Payments
+    metaSortKey: 1100
+
+  - _id: req_cash_record
+    _type: request
+    parentId: fld_cash
+    name: Record cash (login orgadmin@myzakat.test)
+    method: POST
+    url: "{{ _.base_url }}/org/cash-payments"
+    metaSortKey: 1101
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "organization_id": "{{ _.organization_id }}",
+          "donation_type": "sadaqah",
+          "recipient_type": "council",
+          "amount": 500,
+          "guest_name": "Walk-in Donor",
+          "payment_location": "Banjul Head Office",
+          "notes": "Paid at the office in cash."
+        }
+
+  - _id: req_cash_list
+    _type: request
+    parentId: fld_cash
+    name: List cash payments (scoped)
+    method: GET
+    url: "{{ _.base_url }}/org/cash-payments"
+    metaSortKey: 1102
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  # ============================================================================
+  # 12. COLLECTORS
+  # ============================================================================
+  - _id: fld_collectors
+    _type: request_group
+    parentId: wrk_myzakat
+    name: 12. Collectors
+    metaSortKey: 1200
+
+  - _id: req_collector_register
+    _type: request
+    parentId: fld_collectors
+    name: Org — register collector (login orgadmin) -> copy id to env.user_id
+    method: POST
+    url: "{{ _.base_url }}/org/collectors"
+    metaSortKey: 1201
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        {
+          "name": "Lamin the Collector",
+          "phone": "+2203009999",
+          "password": "password123",
+          "password_confirmation": "password123"
+        }
+
+  - _id: req_collector_list
+    _type: request
+    parentId: fld_collectors
+    name: Org — list collectors
+    method: GET
+    url: "{{ _.base_url }}/org/collectors"
+    metaSortKey: 1202
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_collector_show
+    _type: request
+    parentId: fld_collectors
+    name: Org — collector + performance
+    method: GET
+    url: "{{ _.base_url }}/org/collectors/{{ _.user_id }}"
+    metaSortKey: 1203
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_collector_assignments
+    _type: request
+    parentId: fld_collectors
+    name: Collector — my assignments (login as the collector)
+    method: GET
+    url: "{{ _.base_url }}/collector/assignments"
+    metaSortKey: 1204
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_collector_summary
+    _type: request
+    parentId: fld_collectors
+    name: Collector — my summary
+    method: GET
+    url: "{{ _.base_url }}/collector/summary"
+    metaSortKey: 1205
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_coll_request_otp
+    _type: request
+    parentId: fld_collectors
+    name: Collector — request payer OTP (returns code outside prod)
+    method: POST
+    url: "{{ _.base_url }}/org/collections/{{ _.collection_id }}/request-otp"
+    metaSortKey: 1206
+    headers:
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+
+  - _id: req_coll_confirm_otp
+    _type: request
+    parentId: fld_collectors
+    name: Collector — confirm payer OTP
+    method: POST
+    url: "{{ _.base_url }}/org/collections/{{ _.collection_id }}/confirm-otp"
+    metaSortKey: 1207
+    headers:
+      - { name: Content-Type, value: application/json }
+      - { name: Accept, value: application/json }
+    authentication: { type: bearer, token: "{{ _.token }}" }
+    body:
+      mimeType: application/json
+      text: |
+        { "otp": "PASTE_OTP_FROM_REQUEST_OTP" }

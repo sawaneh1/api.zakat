@@ -13,6 +13,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Zakat al-Fitr
+    |--------------------------------------------------------------------------
+    | Weight of one sa' of staple food, per person. Scholars' figures range from
+    | about 2.2 to 3 kg; set this to the amount the Council announces.
+    */
+    'fitr' => [
+        'kg_per_person' => (string) env('ZAKAT_FITR_KG_PER_PERSON', '2.5'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Gold / silver price feed
     |--------------------------------------------------------------------------
     | Which PriceFetcher implementation the daily job uses. "fake" returns mock
@@ -29,9 +40,56 @@ return [
     |--------------------------------------------------------------------------
     | Payment driver
     |--------------------------------------------------------------------------
-    | "fake" makes every gateway adapter complete immediately. Real per-provider
-    | credentials replace this later without touching DonationService.
+    | "fake"   — every gateway adapter completes immediately (local dev/tests).
+    | "jokoor" — the methods in `jokoor_methods` are charged through Jokoor Pay
+    |            (hosted checkout + signed webhook). Credentials live in
+    |            config/services.php under "jokoor".
+    | Swapping drivers never touches DonationService.
     */
     'payment_driver' => env('PAYMENT_DRIVER', 'fake'),
+
+    /*
+    | MyZakat payment_method values that Jokoor Pay processes when the driver is
+    | "jokoor". Methods not listed here (bank_transfer, nafa_wallet, cash) keep
+    | their own adapters.
+    */
+    'jokoor_methods' => ['wave', 'qmoney', 'afromoney', 'yoona', 'card'],
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | Provider fees (Jokoor Pay, Nov 2026)
+    |--------------------------------------------------------------------------
+    | Withheld from each payment and deducted from what beneficiaries receive,
+    | so the ledger always matches the money actually in the Jokoor balance.
+    | Rounded to the nearest Dalasi. Only applied to Jokoor-processed payments.
+    */
+    'fees' => [
+        'mobile_money' => ['rate' => env('JOKOOR_FEE_MOBILE_RATE', '0.01'), 'minimum' => '0'],
+        'card' => ['rate' => env('JOKOOR_FEE_CARD_RATE', '0.065'), 'minimum' => env('JOKOOR_FEE_CARD_MIN', '6')],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payouts
+    |--------------------------------------------------------------------------
+    | Jokoor's Wave B2P minimum is D100. Every payout needs a second person to
+    | approve it (the requester can never approve their own payout).
+    */
+    'payouts' => [
+        'minimum_amount' => env('PAYOUT_MINIMUM_AMOUNT', '100.00'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | SMS
+    |--------------------------------------------------------------------------
+    | "log" writes messages to the log (dev). "jokoor" sends via Jokoor SMS,
+    | which needs a LIVE secret key (sk_live_…).
+    */
+    'sms' => [
+        'driver' => env('SMS_DRIVER', 'log'),
+        'sender_id' => env('SMS_SENDER_ID'),
+    ],
 
 ];

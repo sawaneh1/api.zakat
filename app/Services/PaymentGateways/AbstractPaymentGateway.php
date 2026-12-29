@@ -2,6 +2,7 @@
 
 namespace App\Services\PaymentGateways;
 
+use App\Exceptions\InvalidDonationException;
 use App\Models\Donation;
 use Illuminate\Support\Str;
 
@@ -18,6 +19,15 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface
 {
     public function charge(Donation $donation): PaymentResult
     {
+        // Outside fake mode a stub must never hand out a "completed" donation
+        // that no money backs (e.g. bank_transfer / nafa_wallet while the live
+        // driver is jokoor). Fail loudly until a real adapter exists.
+        if (config('zakat.payment_driver') !== 'fake') {
+            throw new InvalidDonationException(
+                "The payment method [{$this->method()}] is not available yet."
+            );
+        }
+
         return PaymentResult::completed(
             $this->fakeReference(),
             ['fake' => true, 'provider' => $this->method()],
@@ -30,6 +40,11 @@ abstract class AbstractPaymentGateway implements PaymentGatewayInterface
             $reference,
             ['fake' => true, 'provider' => $this->method()],
         );
+    }
+
+    public function refund(Donation $donation, string $reason): string
+    {
+        return 'FAKE-REFUND-'.Str::upper(Str::random(12));
     }
 
     protected function fakeReference(): string

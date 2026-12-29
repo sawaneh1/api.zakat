@@ -12,28 +12,32 @@ use App\Models\User;
  */
 class MosqueVerificationService
 {
+    public function __construct(private readonly AuditLogger $audit)
+    {
+    }
+
     public function verify(Mosque $mosque, User $admin): Mosque
     {
-        $this->guardPending($mosque);
-
-        $mosque->update([
-            'verification_status' => Mosque::STATUS_VERIFIED,
-            'verified_at' => now(),
-            'verified_by' => $admin->id,
-        ]);
-
-        return $mosque;
+        return $this->transition($mosque, Mosque::STATUS_VERIFIED, $admin, 'mosque.verified');
     }
 
     public function reject(Mosque $mosque, User $admin): Mosque
     {
+        return $this->transition($mosque, Mosque::STATUS_REJECTED, $admin, 'mosque.rejected');
+    }
+
+    private function transition(Mosque $mosque, string $status, User $admin, string $action): Mosque
+    {
         $this->guardPending($mosque);
 
+        $old = ['verification_status' => $mosque->verification_status];
         $mosque->update([
-            'verification_status' => Mosque::STATUS_REJECTED,
+            'verification_status' => $status,
             'verified_at' => now(),
             'verified_by' => $admin->id,
         ]);
+
+        $this->audit->log($action, $mosque, $old, ['verification_status' => $status], $admin);
 
         return $mosque;
     }

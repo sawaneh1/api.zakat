@@ -19,6 +19,8 @@ use InvalidArgumentException;
 class LivestockZakatCalculator
 {
     public const NISAB_CAMEL = 5;
+    /** Up to this many camels, Zakat is owed in sheep rather than camels. */
+    public const CAMEL_PAID_IN_SHEEP_MAX = 24;
     public const NISAB_CATTLE = 30;
     public const NISAB_SHEEP = 40;
 
@@ -30,8 +32,10 @@ class LivestockZakatCalculator
 
     /**
      * @param  'camel'|'cattle'|'sheep'  $species
+     * @param  string|null  $unitValue  market value of one head of this species
+     * @param  string|null  $sheepValue  value of one sheep, for camel herds that owe sheep
      */
-    public function calculate(string $species, int $count, ?string $unitValue = null): CategoryResult
+    public function calculate(string $species, int $count, ?string $unitValue = null, ?string $sheepValue = null): CategoryResult
     {
         $due = match ($species) {
             'camel' => $this->camels($count),
@@ -43,9 +47,11 @@ class LivestockZakatCalculator
         $meetsNisab = $due['animals_due'] > 0;
 
         // Approximate cash equivalent: head owed × supplied per-head value.
+        // 5–24 camels owe sheep, so the camel price must never be used for them.
+        $priceOfOne = $species === 'camel' && $count <= self::CAMEL_PAID_IN_SHEEP_MAX ? $sheepValue : $unitValue;
         $cashEquivalent = null;
-        if ($meetsNisab && $unitValue !== null && $unitValue !== '') {
-            $cashEquivalent = bcadd(bcmul((string) $due['animals_due'], (string) $unitValue, 2), '0', 2);
+        if ($meetsNisab && $priceOfOne !== null && $priceOfOne !== '') {
+            $cashEquivalent = bcadd(bcmul((string) $due['animals_due'], $priceOfOne, 2), '0', 2);
         }
 
         return new CategoryResult(
@@ -116,7 +122,7 @@ class LivestockZakatCalculator
         if ($n < self::NISAB_CAMEL) {
             return ['animals_due' => 0, 'due_in_kind' => 'None'];
         }
-        if ($n <= 24) {
+        if ($n <= self::CAMEL_PAID_IN_SHEEP_MAX) {
             $sheep = intdiv($n, 5);
 
             return ['animals_due' => $sheep, 'due_in_kind' => "{$sheep} sheep/goat(s)"];

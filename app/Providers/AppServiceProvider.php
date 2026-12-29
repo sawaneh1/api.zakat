@@ -3,11 +3,17 @@
 namespace App\Providers;
 
 use App\Models\Campaign;
+use App\Models\CollectionRequest;
+use App\Models\Lesson;
 use App\Models\Mosque;
 use App\Models\NisabRate;
+use App\Models\Organization;
 use App\Policies\CampaignPolicy;
+use App\Policies\CollectionRequestPolicy;
+use App\Policies\LessonPolicy;
 use App\Policies\MosquePolicy;
 use App\Policies\NisabPolicy;
+use App\Policies\OrganizationPolicy;
 use App\Services\PriceFeeds\FakePriceFetcher;
 use App\Services\PriceFeeds\PriceFetcherInterface;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -20,6 +26,9 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(\App\Services\Sms\SmsSender::class, fn ($app) => config('zakat.sms.driver') === 'jokoor'
+            ? $app->make(\App\Services\Sms\JokoorSmsSender::class)
+            : $app->make(\App\Services\Sms\LogSmsSender::class));
         // Resolve the gold/silver price feed by configured driver. Only the fake
         // driver exists today; real drivers are added here without touching the
         // job that consumes this contract.
@@ -32,9 +41,19 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // The API has no HTML pages: reset emails link to the web app's
+        // /reset-password screen, which posts the token back to the API.
+        \Illuminate\Auth\Notifications\ResetPassword::createUrlUsing(
+            fn ($user, string $token) => rtrim((string) config('app.frontend_url'), '/')
+                .'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset())
+        );
+
         Gate::policy(Campaign::class, CampaignPolicy::class);
+        Gate::policy(CollectionRequest::class, CollectionRequestPolicy::class);
+        Gate::policy(Lesson::class, LessonPolicy::class);
         Gate::policy(Mosque::class, MosquePolicy::class);
         Gate::policy(NisabRate::class, NisabPolicy::class);
+        Gate::policy(Organization::class, OrganizationPolicy::class);
 
         $this->configureRateLimiters();
     }

@@ -21,6 +21,7 @@ class ZakatCalculationResource extends JsonResource
             'silver_grams' => $this->silver_grams,
             'investments_amount' => $this->investments_amount,
             'business_assets_amount' => $this->business_assets_amount,
+            'receivables_amount' => $this->receivables_amount,
             'debts_amount' => $this->debts_amount,
             'total_zakatable_amount' => $this->total_zakatable_amount,
             // Monetary category cash due (2.5%).
@@ -29,7 +30,10 @@ class ZakatCalculationResource extends JsonResource
             // + any livestock cash-equivalents).
             'total_due_amount' => $this->total_due_amount,
             'meets_nisab' => $this->meets_nisab,
-            // Per-category breakdown for agriculture and livestock.
+            // false = the giver said a lunar year has not passed yet, so money and
+            // livestock Zakat is not due today. Informational only.
+            'hawl_complete' => $this->hawl_complete,
+            // Per-category breakdown for agriculture, livestock, treasure and fitr.
             'items' => ZakatCalculationItemResource::collection($this->whenLoaded('items')),
             'nisab_rate' => new NisabRateResource($this->whenLoaded('nisabRate')),
             'created_at' => $this->created_at,

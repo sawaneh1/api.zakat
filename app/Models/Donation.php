@@ -39,6 +39,9 @@ class Donation extends Model
         'currency',
         'payment_method',
         'payment_provider_ref',
+        'payment_checkout_url',
+        'payment_transaction_id',
+        'provider_fee',
         'status',
         'is_recurring',
     ];
@@ -47,6 +50,7 @@ class Donation extends Model
     {
         return [
             'amount' => 'decimal:2',
+            'provider_fee' => 'decimal:2',
             'is_anonymous' => 'boolean',
             'is_recurring' => 'boolean',
         ];

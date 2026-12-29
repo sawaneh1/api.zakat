@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\Admin\CampaignAdminController;
+use App\Http\Controllers\Api\V1\Admin\DonationAdminController;
 use App\Http\Controllers\Api\V1\Admin\MosqueAdminController;
 use App\Http\Controllers\Api\V1\Admin\NisabController as AdminNisabController;
 use App\Http\Controllers\Api\V1\Admin\ReportController;
@@ -8,8 +9,22 @@ use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\DonationController;
+use App\Http\Controllers\Api\V1\Admin\AuditLogController;
+use App\Http\Controllers\Api\V1\Admin\LessonAdminController;
+use App\Http\Controllers\Api\V1\Admin\OrganizationAdminController;
+use App\Http\Controllers\Api\V1\CollectionCenterController;
+use App\Http\Controllers\Api\V1\CollectionController;
+use App\Http\Controllers\Api\V1\Collector\CollectorAssignmentController;
+use App\Http\Controllers\Api\V1\Org\CashPaymentController;
+use App\Http\Controllers\Api\V1\Org\CollectionOrgController;
+use App\Http\Controllers\Api\V1\Org\CollectorController;
 use App\Http\Controllers\Api\V1\InstitutionController;
+use App\Http\Controllers\Api\V1\Webhooks\JokoorWebhookController;
+use App\Http\Controllers\Api\V1\Payouts\BeneficiaryPayoutController;
+use App\Http\Controllers\Api\V1\Admin\PayoutAdminController;
+use App\Http\Controllers\Api\V1\LessonController;
 use App\Http\Controllers\Api\V1\MosqueController;
+use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\ZakatController;
 use Illuminate\Support\Facades\Route;
 
@@ -57,6 +72,19 @@ Route::prefix('v1')->group(function () {
         Route::get('{donation}/receipt', [DonationController::class, 'receipt'])->name('receipt');
     });
 
+    // ---- Payment provider webhooks (signature-verified, no auth) -----------
+    Route::post('webhooks/jokoor', JokoorWebhookController::class)->name('webhooks.jokoor');
+
+    // ---- Beneficiary payouts (seekers, mosque admins, org admins) ----------
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('payouts/balances', [BeneficiaryPayoutController::class, 'balances'])->name('payouts.balances');
+        Route::get('payouts/ledger', [BeneficiaryPayoutController::class, 'ledger'])->name('payouts.ledger');
+        Route::get('payouts', [BeneficiaryPayoutController::class, 'index'])->name('payouts.index');
+        Route::post('payouts', [BeneficiaryPayoutController::class, 'store'])->name('payouts.store');
+        Route::post('payout-accounts', [BeneficiaryPayoutController::class, 'storeAccount'])->name('payout-accounts.store');
+        Route::delete('payout-accounts/{account}', [BeneficiaryPayoutController::class, 'destroyAccount'])->name('payout-accounts.destroy');
+    });
+
     // ---- Campaigns ---------------------------------------------------------
     Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
     Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
@@ -74,6 +102,71 @@ Route::prefix('v1')->group(function () {
     // ---- Institutions ------------------------------------------------------
     Route::get('institutions', [InstitutionController::class, 'index'])->name('institutions.index');
 
+    // ---- In-kind collections (payer-facing) --------------------------------
+    Route::post('collections', [CollectionController::class, 'store'])->name('collections.store');
+    Route::get('collections/{collection:reference}', [CollectionController::class, 'track'])->name('collections.track');
+    Route::post('collections/{collection:reference}/confirm', [CollectionController::class, 'confirm'])
+        ->name('collections.confirm');
+
+    // ---- Organization-scoped collection management -------------------------
+    Route::prefix('org')->name('org.')->middleware('auth:sanctum')->group(function () {
+        Route::get('organization', [OrganizationController::class, 'mine'])->name('organization');
+        Route::get('collections/{collection}', [CollectionOrgController::class, 'show'])->name('collections.show');
+        Route::get('collections', [CollectionOrgController::class, 'index'])->name('collections.index');
+        Route::post('collections/{collection}/transition', [CollectionOrgController::class, 'transition'])
+            ->name('collections.transition');
+        Route::post('collections/{collection}/photos', [CollectionOrgController::class, 'photo'])
+            ->name('collections.photos');
+
+        // Payer confirmation (fraud control): OTP or signature
+        Route::post('collections/{collection}/request-otp', [CollectionOrgController::class, 'requestOtp'])
+            ->name('collections.request-otp');
+        Route::post('collections/{collection}/confirm-otp', [CollectionOrgController::class, 'confirmOtp'])
+            ->name('collections.confirm-otp');
+        Route::post('collections/{collection}/confirm-signature', [CollectionOrgController::class, 'confirmSignature'])
+            ->name('collections.confirm-signature');
+
+        // In-person cash payments
+        Route::get('cash-payments', [CashPaymentController::class, 'index'])->name('cash-payments.index');
+        Route::post('cash-payments', [CashPaymentController::class, 'store'])->name('cash-payments.store');
+
+        // Collector management (org admins)
+        Route::get('collectors', [CollectorController::class, 'index'])->name('collectors.index');
+        Route::post('collectors', [CollectorController::class, 'store'])->name('collectors.store');
+        Route::get('collectors/{collector}', [CollectorController::class, 'show'])->name('collectors.show');
+        Route::delete('collectors/{collector}', [CollectorController::class, 'destroy'])->name('collectors.destroy');
+    });
+
+    // ---- Collector self-service (dedicated collector interface) ------------
+    Route::prefix('collector')->name('collector.')->middleware('auth:sanctum')->group(function () {
+        Route::get('assignments', [CollectorAssignmentController::class, 'index'])->name('assignments');
+        Route::get('summary', [CollectorAssignmentController::class, 'summary'])->name('summary');
+    });
+
+    // ---- Lessons & FAQ (public educational content) ------------------------
+    Route::get('lessons', [LessonController::class, 'index'])->name('lessons.index');
+    Route::get('faqs', [LessonController::class, 'faqs'])->name('faqs.index');
+    Route::get('lessons/{lesson:slug}', [LessonController::class, 'show'])->name('lessons.show');
+
+    // ---- Organizations (directory + registration) --------------------------
+    Route::get('organizations', [OrganizationController::class, 'index'])->name('organizations.index');
+    Route::get('organizations/{organization:slug}/centers', [CollectionCenterController::class, 'index'])
+        ->name('organizations.centers.index');
+    Route::get('organizations/{organization:slug}', [OrganizationController::class, 'show'])
+        ->name('organizations.show');
+
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('organizations', [OrganizationController::class, 'store'])->name('organizations.store');
+        Route::patch('organizations/{organization}', [OrganizationController::class, 'update'])
+            ->name('organizations.update');
+        Route::post('organizations/{organization}/centers', [CollectionCenterController::class, 'store'])
+            ->name('organizations.centers.store');
+        Route::patch('collection-centers/{center}', [CollectionCenterController::class, 'update'])
+            ->name('collection-centers.update');
+        Route::delete('collection-centers/{center}', [CollectionCenterController::class, 'destroy'])
+            ->name('collection-centers.destroy');
+    });
+
     // ---- Admin (super_admin only) -----------------------------------------
     Route::prefix('admin')->name('admin.')->middleware(['auth:sanctum', 'admin'])->group(function () {
         // Nisab
@@ -83,16 +176,54 @@ Route::prefix('v1')->group(function () {
         Route::post('nisab/{nisab}/reject', [AdminNisabController::class, 'reject'])->name('nisab.reject');
 
         // Campaigns
+        Route::get('campaigns', [CampaignAdminController::class, 'index'])->name('campaigns.index');
         Route::post('campaigns/{campaign}/approve', [CampaignAdminController::class, 'approve'])->name('campaigns.approve');
         Route::post('campaigns/{campaign}/reject', [CampaignAdminController::class, 'reject'])->name('campaigns.reject');
 
         // Mosques
+        Route::get('mosques', [MosqueAdminController::class, 'index'])->name('mosques.index');
         Route::post('mosques/{mosque}/verify', [MosqueAdminController::class, 'verify'])->name('mosques.verify');
         Route::post('mosques/{mosque}/reject', [MosqueAdminController::class, 'reject'])->name('mosques.reject');
+
+        // Donations
+        Route::get('donations', [DonationAdminController::class, 'index'])->name('donations.index');
+
+        // Lessons & FAQ (educational content management)
+        Route::get('lessons', [LessonAdminController::class, 'index'])->name('lessons.index');
+        Route::post('lessons', [LessonAdminController::class, 'store'])->name('lessons.store');
+        Route::get('lessons/{lesson}', [LessonAdminController::class, 'show'])->name('lessons.show');
+        Route::patch('lessons/{lesson}', [LessonAdminController::class, 'update'])->name('lessons.update');
+        Route::delete('lessons/{lesson}', [LessonAdminController::class, 'destroy'])->name('lessons.destroy');
+
+        // Organizations (platform-wide oversight)
+        Route::get('organizations', [OrganizationAdminController::class, 'index'])->name('organizations.index');
+        Route::get('organizations/{organization}', [OrganizationAdminController::class, 'show'])->name('organizations.show');
+        Route::post('organizations/{organization}/approve', [OrganizationAdminController::class, 'approve'])->name('organizations.approve');
+        Route::post('organizations/{organization}/reject', [OrganizationAdminController::class, 'reject'])->name('organizations.reject');
+        Route::post('organizations/{organization}/suspend', [OrganizationAdminController::class, 'suspend'])->name('organizations.suspend');
+
+        // Audit trail
+        Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit-logs.index');
 
         // Users
         Route::get('users', [UserAdminController::class, 'index'])->name('users.index');
         Route::patch('users/{user}/status', [UserAdminController::class, 'updateStatus'])->name('users.status');
+
+        // Money: beneficiaries, payout accounts, payouts (four-eyes), refunds
+        Route::get('beneficiaries', [PayoutAdminController::class, 'beneficiaries'])->name('beneficiaries.index');
+        Route::get('beneficiaries/{type}/{id}', [PayoutAdminController::class, 'beneficiary'])->name('beneficiaries.show');
+        Route::get('ledger', [PayoutAdminController::class, 'ledger'])->name('ledger.index');
+        Route::get('payout-accounts', [PayoutAdminController::class, 'accounts'])->name('payout-accounts.index');
+        Route::post('payout-accounts', [PayoutAdminController::class, 'storeAccount'])->name('payout-accounts.store');
+        Route::post('payout-accounts/{account}/verify', [PayoutAdminController::class, 'verifyAccount'])->name('payout-accounts.verify');
+        Route::post('payout-accounts/{account}/reject', [PayoutAdminController::class, 'rejectAccount'])->name('payout-accounts.reject');
+        Route::get('payouts', [PayoutAdminController::class, 'index'])->name('payouts.index');
+        Route::post('payouts', [PayoutAdminController::class, 'store'])->name('payouts.store');
+        Route::post('payouts/{payout}/approve', [PayoutAdminController::class, 'approve'])->name('payouts.approve');
+        Route::post('payouts/{payout}/reject', [PayoutAdminController::class, 'reject'])->name('payouts.reject');
+        Route::post('payouts/{payout}/mark-transferred', [PayoutAdminController::class, 'markTransferred'])->name('payouts.mark-transferred');
+        Route::post('payouts/{payout}/refresh', [PayoutAdminController::class, 'refresh'])->name('payouts.refresh');
+        Route::post('donations/{donation}/refund', [PayoutAdminController::class, 'refund'])->name('donations.refund');
 
         // Reports
         Route::get('reports/summary', [ReportController::class, 'summary'])->name('reports.summary');

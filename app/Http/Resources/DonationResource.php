@@ -28,6 +28,9 @@ class DonationResource extends JsonResource
             'currency' => $this->currency,
             'payment_method' => $this->payment_method,
             'status' => $this->status,
+            // Hosted checkout to send the donor to. Only while unpaid; null for
+            // gateways that complete instantly.
+            'payment_url' => $this->status === \App\Models\Donation::STATUS_PENDING ? $this->payment_checkout_url : null,
             'is_recurring' => $this->is_recurring,
             'splits' => DonationSplitResource::collection($this->whenLoaded('splits')),
             'receipt_url' => URL::signedRoute('donations.receipt', ['donation' => $this->id]),

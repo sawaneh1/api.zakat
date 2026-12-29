@@ -37,9 +37,7 @@ class InitiateDonationRequest extends FormRequest
             ],
             'amount' => ['required', 'numeric', 'min:0.01'],
             'currency' => ['nullable', 'string', 'size:3'],
-            'payment_method' => ['required', Rule::in([
-                'qmoney', 'wave', 'afromoney', 'yoona', 'nafa_wallet', 'card', 'bank_transfer',
-            ])],
+            'payment_method' => ['required', Rule::in($this->availablePaymentMethods())],
             'is_anonymous' => ['nullable', 'boolean'],
             'guest_name' => ['nullable', 'string', 'max:255'],
             'is_recurring' => ['nullable', 'boolean'],
@@ -59,6 +57,23 @@ class InitiateDonationRequest extends FormRequest
             'splits.*.target_id' => ['nullable', 'uuid'],
             'splits.*.amount' => ['required_with:splits', 'numeric', 'min:0.01'],
         ];
+    }
+
+    /**
+     * Fake mode accepts every method; live mode only those a real provider
+     * (Jokoor Pay) actually processes.
+     *
+     * @return array<int, string>
+     */
+    private function availablePaymentMethods(): array
+    {
+        $all = ['qmoney', 'wave', 'afromoney', 'yoona', 'nafa_wallet', 'card', 'bank_transfer'];
+
+        if (config('zakat.payment_driver') === 'jokoor') {
+            return array_values(array_intersect($all, (array) config('zakat.jokoor_methods', [])));
+        }
+
+        return $all;
     }
 
     protected function prepareForValidation(): void

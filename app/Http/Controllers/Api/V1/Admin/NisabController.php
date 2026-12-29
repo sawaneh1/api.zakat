@@ -51,7 +51,7 @@ class NisabController extends Controller
     {
         $this->authorize('manage', NisabRate::class);
 
-        $this->nisab->reject($nisab);
+        $this->nisab->reject($nisab, $request->user());
 
         return response()->json(['message' => 'Nisab rate rejected.']);
     }

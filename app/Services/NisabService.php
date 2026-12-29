@@ -23,6 +23,10 @@ class NisabService
     public const DEFAULT_SILVER_GRAMS = '612.36';
     public const DEFAULT_ZAKAT_RATE = '2.50';
 
+    public function __construct(private readonly AuditLogger $audit)
+    {
+    }
+
     public function activeRate(string $currency): ?NisabRate
     {
         return NisabRate::query()
@@ -48,12 +52,20 @@ class NisabService
         return DB::transaction(function () use ($data, $admin) {
             $this->supersedeActive($data['currency']);
 
-            return NisabRate::create($this->buildAttributes($data) + [
+            $rate = NisabRate::create($this->buildAttributes($data) + [
                 'source' => NisabRate::SOURCE_MANUAL,
                 'status' => NisabRate::STATUS_ACTIVE,
                 'effective_from' => now(),
                 'set_by' => $admin->id,
             ]);
+
+            $this->audit->log('nisab.created', $rate, actor: $admin, new: [
+                'currency' => $rate->currency,
+                'nisab_threshold_amount' => (string) $rate->nisab_threshold_amount,
+                'source' => $rate->source,
+            ]);
+
+            return $rate;
         });
     }
 
@@ -65,12 +77,16 @@ class NisabService
      */
     public function proposeAutoFetched(array $data): NisabRate
     {
-        return NisabRate::create($this->buildAttributes($data) + [
+        $rate = NisabRate::create($this->buildAttributes($data) + [
             'source' => NisabRate::SOURCE_AUTO_FETCHED,
             'status' => NisabRate::STATUS_PENDING_REVIEW,
             'effective_from' => null,
             'set_by' => null,
         ]);
+
+        $this->audit->log('nisab.auto_fetched', $rate, new: ['currency' => $rate->currency]);
+
+        return $rate;
     }
 
     /**
@@ -94,18 +110,23 @@ class NisabService
                 'set_by' => $admin->id,
             ]);
 
+            $this->audit->log('nisab.approved', $rate, ['status' => NisabRate::STATUS_PENDING_REVIEW],
+                ['status' => NisabRate::STATUS_ACTIVE], $admin);
+
             return $rate->refresh();
         });
     }
 
     /** Discard a pending_review row. Only pending rows may be rejected. */
-    public function reject(NisabRate $rate): void
+    public function reject(NisabRate $rate, ?User $admin = null): void
     {
         if ($rate->status !== NisabRate::STATUS_PENDING_REVIEW) {
             throw new InvalidNisabTransitionException(
                 'Only a pending_review Nisab rate can be rejected.'
             );
         }
+
+        $this->audit->log('nisab.rejected', $rate, actor: $admin);
 
         $rate->delete();
     }

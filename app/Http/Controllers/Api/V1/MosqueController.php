@@ -25,6 +25,13 @@ class MosqueController extends Controller
 
     public function show(Mosque $mosque): MosqueResource
     {
+        $viewer = auth('sanctum')->user();
+        abort_unless(
+            $mosque->verification_status === Mosque::STATUS_VERIFIED
+                || ($viewer && ($viewer->isSuperAdmin() || $viewer->id === $mosque->user_id)),
+            404
+        );
+
         return new MosqueResource($mosque);
     }
 

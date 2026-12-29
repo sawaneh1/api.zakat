@@ -12,26 +12,28 @@ use App\Models\User;
  */
 class CampaignApprovalService
 {
+    public function __construct(private readonly AuditLogger $audit)
+    {
+    }
+
     public function approve(Campaign $campaign, User $admin): Campaign
     {
-        $this->guardPending($campaign);
-
-        $campaign->update([
-            'status' => Campaign::STATUS_ACTIVE,
-            'verified_by' => $admin->id,
-        ]);
-
-        return $campaign;
+        return $this->transition($campaign, Campaign::STATUS_ACTIVE, $admin, 'campaign.approved');
     }
 
     public function reject(Campaign $campaign, User $admin): Campaign
     {
+        return $this->transition($campaign, Campaign::STATUS_REJECTED, $admin, 'campaign.rejected');
+    }
+
+    private function transition(Campaign $campaign, string $status, User $admin, string $action): Campaign
+    {
         $this->guardPending($campaign);
 
-        $campaign->update([
-            'status' => Campaign::STATUS_REJECTED,
-            'verified_by' => $admin->id,
-        ]);
+        $old = ['status' => $campaign->status];
+        $campaign->update(['status' => $status, 'verified_by' => $admin->id]);
+
+        $this->audit->log($action, $campaign, $old, ['status' => $status], $admin);
 
         return $campaign;
     }

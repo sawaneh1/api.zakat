@@ -26,11 +26,12 @@ class AgricultureZakatCalculator
     ];
 
     /**
-     * @param  array<string, mixed>  $crop  keys: harvest_value, irrigation, quantity_kg?, crop?
+     * @param  array<string, mixed>  $crop  keys: harvest_value?, irrigation, quantity_kg?, crop?
      */
     public function calculate(array $crop): CategoryResult
     {
-        $value = (string) ($crop['harvest_value'] ?? '0');
+        // Value and weight are each optional, but the request guarantees one of them.
+        $value = isset($crop['harvest_value']) ? (string) $crop['harvest_value'] : null;
         $irrigation = $crop['irrigation'] ?? self::IRRIGATION_NATURAL;
         $rate = self::RATES[$irrigation] ?? self::RATES[self::IRRIGATION_NATURAL];
         $quantityKg = array_key_exists('quantity_kg', $crop) && $crop['quantity_kg'] !== null
@@ -41,7 +42,14 @@ class AgricultureZakatCalculator
         // the harvest is zakatable (the giver is calculating because it is).
         $meetsNisab = $quantityKg === null || bccomp($quantityKg, self::NISAB_KG, 4) >= 0;
 
-        $due = $meetsNisab ? $this->round2(bcmul($value, bcdiv($rate, '100', 6), 6)) : '0.00';
+        $fraction = bcdiv($rate, '100', 6);
+        $due = null;
+        if ($value !== null) {
+            $due = $meetsNisab ? $this->round2(bcmul($value, $fraction, 6)) : '0.00';
+        }
+        $dueKg = $meetsNisab && $quantityKg !== null
+            ? FitrZakatCalculator::trim($this->round2(bcmul($quantityKg, $fraction, 6))).' kg'
+            : null;
 
         return new CategoryResult(
             category: ZakatCalculationItem::CATEGORY_AGRICULTURE,
@@ -49,8 +57,9 @@ class AgricultureZakatCalculator
             inputs: $crop,
             label: $crop['crop'] ?? null,
             ratePercent: $rate,
-            zakatableAmount: $this->round2($value),
+            zakatableAmount: $value !== null ? $this->round2($value) : null,
             dueAmount: $due,
+            dueInKind: $dueKg,
         );
     }
 

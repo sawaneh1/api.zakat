@@ -24,6 +24,7 @@ class CampaignController extends Controller
             ->active()
             ->when($request->filled('category'), fn ($q) => $q->where('category', $request->query('category')))
             ->when($request->boolean('accepts_zakat'), fn ($q) => $q->acceptsZakat())
+            ->when($request->filled('mosque_id'), fn ($q) => $q->where('mosque_id', $request->query('mosque_id')))
             ->latest()
             ->paginate(20);
 

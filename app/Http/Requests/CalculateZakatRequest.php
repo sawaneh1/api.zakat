@@ -26,12 +26,14 @@ class CalculateZakatRequest extends FormRequest
             'silver_grams' => ['nullable', 'numeric', 'min:0'],
             'investments_amount' => ['nullable', 'numeric', 'min:0'],
             'business_assets_amount' => ['nullable', 'numeric', 'min:0'],
+            'receivables_amount' => ['nullable', 'numeric', 'min:0'],
             'debts_amount' => ['nullable', 'numeric', 'min:0'],
 
             // --- Agricultural produce (ushr: 5% / 7.5% / 10%) ---
             'agriculture' => ['nullable', 'array'],
             'agriculture.*.crop' => ['nullable', 'string', 'max:255'],
-            'agriculture.*.harvest_value' => ['required_with:agriculture', 'numeric', 'min:0'],
+            // A farmer may know the weight, the value, or both — one is enough.
+            'agriculture.*.harvest_value' => ['nullable', 'required_without:agriculture.*.quantity_kg', 'numeric', 'min:0'],
             'agriculture.*.irrigation' => ['required_with:agriculture', 'in:natural,artificial,mixed'],
             'agriculture.*.quantity_kg' => ['nullable', 'numeric', 'min:0'],
 
@@ -43,6 +45,17 @@ class CalculateZakatRequest extends FormRequest
             'livestock.camel_value' => ['nullable', 'numeric', 'min:0'],
             'livestock.cattle_value' => ['nullable', 'numeric', 'min:0'],
             'livestock.sheep_value' => ['nullable', 'numeric', 'min:0'],
+
+            // --- Found buried treasure (rikaz, 20%) ---
+            'treasure_amount' => ['nullable', 'numeric', 'min:0'],
+
+            // --- Zakat al-Fitr (one sa' of staple food per person) ---
+            'fitr' => ['nullable', 'array'],
+            'fitr.people' => ['required_with:fitr', 'integer', 'min:1', 'max:1000'],
+            'fitr.price_per_kg' => ['nullable', 'numeric', 'min:0', 'max:1000000'],
+
+            // Has the wealth been held for a full lunar year? (stored, not computed on)
+            'hawl_complete' => ['nullable', 'boolean'],
 
             // Only used for guest calculations (ignored when authenticated).
             'guest_name' => ['nullable', 'string', 'max:255'],

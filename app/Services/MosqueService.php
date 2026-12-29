@@ -12,6 +12,10 @@ use Illuminate\Support\Facades\DB;
  */
 class MosqueService
 {
+    public function __construct(private readonly AuditLogger $audit)
+    {
+    }
+
     /**
      * Register a mosque (goes to pending) and promote a plain donor to
      * mosque_admin so they can manage the mosque's campaigns.
@@ -32,6 +36,8 @@ class MosqueService
             if ($user->role === User::ROLE_DONOR) {
                 $user->update(['role' => User::ROLE_MOSQUE_ADMIN]);
             }
+
+            $this->audit->log('mosque.registered', $mosque, actor: $user, new: ['name' => $mosque->name]);
 
             return $mosque;
         });

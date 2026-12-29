@@ -7,13 +7,15 @@ use App\Models\User;
 use App\Models\ZakatCalculation;
 use App\Services\Zakat\AgricultureZakatCalculator;
 use App\Services\Zakat\CategoryResult;
+use App\Services\Zakat\FitrZakatCalculator;
 use App\Services\Zakat\LivestockZakatCalculator;
+use App\Services\Zakat\TreasureZakatCalculator;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Orchestrates a full Zakat calculation across every category an individual may
  * owe — monetary wealth (cash/gold/silver/trade/investments), agricultural
- * produce, and livestock — then persists an immutable snapshot.
+ * produce, livestock, found treasure and Zakat al-Fitr — then persists an immutable snapshot.
  *
  * The monetary calculation NEVER hardcodes Nisab values — it always reads the
  * currently ACTIVE nisab_rates row for the requested currency (via NisabService),
@@ -62,11 +64,13 @@ class ZakatCalculatorService
                 'silver_grams' => $this->amount($input, 'silver_grams'),
                 'investments_amount' => $this->amount($input, 'investments_amount'),
                 'business_assets_amount' => $this->amount($input, 'business_assets_amount'),
+                'receivables_amount' => $this->amount($input, 'receivables_amount'),
                 'debts_amount' => $this->amount($input, 'debts_amount'),
                 'total_zakatable_amount' => $monetary['total_zakatable_amount'],
                 'zakat_due_amount' => $monetary['zakat_due_amount'],
                 'total_due_amount' => 0,
                 'meets_nisab' => $monetary['meets_nisab'],
+                'hawl_complete' => $input['hawl_complete'] ?? null,
             ]);
 
             // Grand payable total starts from the monetary category's cash due.
@@ -84,7 +88,8 @@ class ZakatCalculatorService
     }
 
     /**
-     * Build the non-monetary category results (agriculture + livestock) present
+     * Build the non-monetary category results (agriculture, livestock,
+     * treasure, fitr) present
      * in the input. Currency ($currency) is not needed here — agricultural and
      * livestock nisab are quantity/head based, not price based.
      *
@@ -108,7 +113,20 @@ class ZakatCalculatorService
                 continue;
             }
             $unitValue = isset($herd[$valueKey]) && $herd[$valueKey] !== null ? (string) $herd[$valueKey] : null;
-            $results[] = $livestock->calculate($species, $count, $unitValue);
+            // Small camel herds owe SHEEP, so they are priced with the sheep value.
+            $sheepValue = isset($herd['sheep_value']) ? (string) $herd['sheep_value'] : null;
+            $results[] = $livestock->calculate($species, $count, $unitValue, $sheepValue);
+        }
+
+        $treasure = $this->amount($input, 'treasure_amount');
+        if (bccomp($treasure, '0', 2) > 0) {
+            $results[] = (new TreasureZakatCalculator())->calculate($treasure);
+        }
+
+        $people = (int) ($input['fitr']['people'] ?? 0);
+        if ($people > 0) {
+            $price = isset($input['fitr']['price_per_kg']) ? (string) $input['fitr']['price_per_kg'] : null;
+            $results[] = (new FitrZakatCalculator(config('zakat.fitr.kg_per_person')))->calculate($people, $price);
         }
 
         return $results;
@@ -138,6 +156,8 @@ class ZakatCalculatorService
         $gross = bcadd($gross, $silverValue, self::SCALE);
         $gross = bcadd($gross, $this->amount($assets, 'investments_amount'), self::SCALE);
         $gross = bcadd($gross, $this->amount($assets, 'business_assets_amount'), self::SCALE);
+
+        $gross = bcadd($gross, $this->amount($assets, 'receivables_amount'), self::SCALE);
 
         $net = bcsub($gross, $this->amount($assets, 'debts_amount'), self::SCALE);
 

@@ -17,6 +17,12 @@ interface PaymentGatewayInterface
     /** Verify the outcome of a previously initiated charge by its reference. */
     public function verify(string $reference): PaymentResult;
 
+    /**
+     * Refund a completed charge in full. Returns the provider's refund id.
+     * Throws PaymentGatewayException if the provider refuses.
+     */
+    public function refund(Donation $donation, string $reason): string;
+
     /** The payment_method key this adapter handles (e.g. "qmoney"). */
     public function method(): string;
 }

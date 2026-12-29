@@ -125,4 +125,80 @@ class ZakatTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data');
     }
+
+    #[Test]
+    public function money_owed_to_the_giver_counts_as_wealth(): void
+    {
+        $this->postJson('/api/v1/zakat/calculate', ['cash_amount' => 30000, 'receivables_amount' => 20000, 'debts_amount' => 10000])
+            ->assertCreated()
+            ->assertJsonPath('data.receivables_amount', '20000.00')
+            ->assertJsonPath('data.total_zakatable_amount', '40000.00')
+            ->assertJsonPath('data.zakat_due_amount', '1000.00');
+    }
+
+    #[Test]
+    public function a_farmer_who_only_knows_the_weight_is_told_what_to_give_in_kg(): void
+    {
+        $this->postJson('/api/v1/zakat/calculate', [
+            'agriculture' => [
+                ['crop' => 'Rice', 'quantity_kg' => 1000, 'irrigation' => 'natural'],
+                ['crop' => 'Millet', 'quantity_kg' => 652, 'irrigation' => 'natural'],
+            ],
+        ])->assertCreated()
+            ->assertJsonPath('data.items.0.due_in_kind', '100 kg')
+            ->assertJsonPath('data.items.0.due_amount', null)
+            ->assertJsonPath('data.items.1.meets_nisab', false)
+            ->assertJsonPath('data.items.1.due_in_kind', null)
+            ->assertJsonPath('data.total_due_amount', '0.00');
+    }
+
+    #[Test]
+    public function a_crop_needs_a_weight_or_a_value(): void
+    {
+        $this->postJson('/api/v1/zakat/calculate', [
+            'agriculture' => [['crop' => 'Rice', 'irrigation' => 'natural']],
+        ])->assertUnprocessable()->assertJsonValidationErrors('agriculture.0.harvest_value');
+    }
+
+    #[Test]
+    public function found_treasure_owes_one_fifth_with_no_nisab(): void
+    {
+        $this->postJson('/api/v1/zakat/calculate', ['treasure_amount' => 1000])
+            ->assertCreated()
+            ->assertJsonPath('data.meets_nisab', false)
+            ->assertJsonPath('data.items.0.category', 'treasure')
+            ->assertJsonPath('data.items.0.due_amount', '200.00')
+            ->assertJsonPath('data.total_due_amount', '200.00');
+    }
+
+    #[Test]
+    public function zakat_al_fitr_is_food_per_person_with_an_optional_cash_value(): void
+    {
+        config(['zakat.fitr.kg_per_person' => '2.5']);
+
+        $this->postJson('/api/v1/zakat/calculate', ['fitr' => ['people' => 5]])
+            ->assertCreated()
+            ->assertJsonPath('data.items.0.category', 'fitr')
+            ->assertJsonPath('data.items.0.due_in_kind', '12.5 kg of staple food')
+            ->assertJsonPath('data.items.0.cash_equivalent', null)
+            ->assertJsonPath('data.total_due_amount', '0.00');
+
+        $this->postJson('/api/v1/zakat/calculate', ['fitr' => ['people' => 4, 'price_per_kg' => 40]])
+            ->assertCreated()
+            ->assertJsonPath('data.items.0.cash_equivalent', '400.00')
+            ->assertJsonPath('data.total_due_amount', '400.00');
+    }
+
+    #[Test]
+    public function the_lunar_year_answer_is_stored_without_changing_the_figures(): void
+    {
+        $this->postJson('/api/v1/zakat/calculate', ['cash_amount' => 50000, 'hawl_complete' => false])
+            ->assertCreated()
+            ->assertJsonPath('data.hawl_complete', false)
+            ->assertJsonPath('data.zakat_due_amount', '1250.00');
+
+        $this->postJson('/api/v1/zakat/calculate', ['cash_amount' => 50000])
+            ->assertCreated()
+            ->assertJsonPath('data.hawl_complete', null);
+    }
 }

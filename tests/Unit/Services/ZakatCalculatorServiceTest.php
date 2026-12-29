@@ -3,6 +3,7 @@
 namespace Tests\Unit\Services;
 
 use App\Models\NisabRate;
+use App\Services\AuditLogger;
 use App\Services\NisabService;
 use App\Services\ZakatCalculatorService;
 use PHPUnit\Framework\Attributes\Test;
@@ -12,8 +13,8 @@ class ZakatCalculatorServiceTest extends TestCase
 {
     private function calculator(): ZakatCalculatorService
     {
-        // compute() is pure, so a NisabService with no DB access is fine here.
-        return new ZakatCalculatorService(new NisabService());
+        // compute() is pure and never touches the database or the audit logger.
+        return new ZakatCalculatorService(new NisabService(new AuditLogger()));
     }
 
     private function rate(array $overrides = []): NisabRate

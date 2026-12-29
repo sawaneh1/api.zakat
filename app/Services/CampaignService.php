@@ -13,6 +13,10 @@ use App\Models\User;
  */
 class CampaignService
 {
+    public function __construct(private readonly AuditLogger $audit)
+    {
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
@@ -22,7 +26,7 @@ class CampaignService
             $this->guardMosqueOwnership($data['mosque_id'] ?? null, $owner);
         }
 
-        return Campaign::create([
+        $campaign = Campaign::create([
             'type' => $data['type'],
             'owner_id' => $owner->id, // never trust a client-supplied owner
             'mosque_id' => $data['type'] === Campaign::TYPE_MOSQUE ? ($data['mosque_id'] ?? null) : null,
@@ -35,6 +39,10 @@ class CampaignService
             'accepts_zakat' => (bool) ($data['accepts_zakat'] ?? true),
             'status' => Campaign::STATUS_PENDING, // always starts pending
         ]);
+
+        $this->audit->log('campaign.created', $campaign, actor: $owner, new: ['title' => $campaign->title]);
+
+        return $campaign;
     }
 
     /**

@@ -6,10 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\UpdateUserStatusRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Services\UserAdminService;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserAdminController extends Controller
 {
+    public function __construct(private readonly UserAdminService $users)
+    {
+    }
+
     public function index(): AnonymousResourceCollection
     {
         return UserResource::collection(User::query()->latest()->paginate(50));
@@ -18,8 +23,8 @@ class UserAdminController extends Controller
     /** Update a user's role (the admin route middleware guards access). */
     public function updateStatus(UpdateUserStatusRequest $request, User $user): UserResource
     {
-        $user->update($request->validated());
+        $updated = $this->users->updateRole($user, $request->validated()['role'], $request->user());
 
-        return new UserResource($user);
+        return new UserResource($updated);
     }
 }

@@ -17,6 +17,8 @@ class ZakatCalculationItem extends Model
     public const CATEGORY_LIVESTOCK_CAMEL = 'livestock_camel';
     public const CATEGORY_LIVESTOCK_CATTLE = 'livestock_cattle';
     public const CATEGORY_LIVESTOCK_SHEEP = 'livestock_sheep';
+    public const CATEGORY_TREASURE = 'treasure';
+    public const CATEGORY_FITR = 'fitr';
 
     protected $fillable = [
         'category',

@@ -26,7 +26,29 @@ class ReportService
             'by_donation_type' => $this->groupedTotals('donation_type'),
             'by_recipient_type' => $this->groupedTotals('recipient_type'),
             'by_payment_method' => $this->groupedTotals('payment_method'),
+            'by_day' => $this->dailyTotals(30),
         ];
+    }
+
+    /**
+     * Completed donation totals per day over the trailing window.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function dailyTotals(int $days): array
+    {
+        return Donation::completed()
+            ->where('created_at', '>=', now()->subDays($days)->startOfDay())
+            ->selectRaw('date(created_at) as day, count(*) as count, sum(amount) as amount')
+            ->groupBy('day')
+            ->orderBy('day')
+            ->get()
+            ->map(fn ($row) => [
+                'day' => (string) $row->day,
+                'count' => (int) $row->count,
+                'amount' => (string) $row->amount,
+            ])
+            ->all();
     }
 
     /**
