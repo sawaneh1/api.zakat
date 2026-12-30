@@ -17,3 +17,8 @@ Schedule::call(fn () => Country::query()->whereNot('status', Country::STATUS_PAU
     ->name('fetch-gold-silver-prices')
     ->daily()
     ->withoutOverlapping();
+
+// Run after an update that changes what the app says (resources/voice/phrases.json).
+Artisan::command('voice:sync', function (App\Services\VoiceService $voice) {
+    $this->info($voice->sync().' sentences are ready to record.');
+})->purpose('Bring the sentences to record up to date with the app');

@@ -1,0 +1,662 @@
+[
+ {
+  "page": "welcome",
+  "english": "Assalamu alaikum. I will read to you in this language."
+ },
+ {
+  "page": "home",
+  "english": "How much Zakat should I give?"
+ },
+ {
+  "page": "home",
+  "english": "If you have more than the minimum for one full year, you must give Zakat."
+ },
+ {
+  "page": "home",
+  "english": "The minimum today is"
+ },
+ {
+  "page": "home",
+  "english": "Tap the green button to start."
+ },
+ {
+  "page": "home",
+  "english": "What do you want to do?"
+ },
+ {
+  "page": "home",
+  "english": "Give Sadaqah. Any amount, any time."
+ },
+ {
+  "page": "home",
+  "english": "Help someone. People we have checked."
+ },
+ {
+  "page": "home",
+  "english": "Give animals or food. We can come to collect."
+ },
+ {
+  "page": "home",
+  "english": "I need help. Ask, and we will check."
+ },
+ {
+  "page": "basics",
+  "english": "What is Zakat?"
+ },
+ {
+  "page": "basics",
+  "english": "A small part of what you have belongs to people in need. Giving that part to them is Zakat."
+ },
+ {
+  "page": "basics",
+  "english": "Why is it important?"
+ },
+ {
+  "page": "basics",
+  "english": "It is one of the five pillars of Islam, like prayer and fasting. If you have enough, you must give it. It cleans your wealth."
+ },
+ {
+  "page": "basics",
+  "english": "Who must give?"
+ },
+ {
+  "page": "basics",
+  "english": "A Muslim who has more than the minimum for one full year. The minimum is called Nisab."
+ },
+ {
+  "page": "basics",
+  "english": "If you have less, you do not have to give."
+ },
+ {
+  "page": "basics",
+  "english": "How much?"
+ },
+ {
+  "page": "basics",
+  "english": "For money, gold and goods: from every D1,000 you give D25. You keep D975. Animals and crops have their own amounts."
+ },
+ {
+  "page": "basics",
+  "english": "What do we count?"
+ },
+ {
+  "page": "basics",
+  "english": "Money, gold, goods you sell, animals and crops. We do not count the house you live in, your clothes or your car."
+ },
+ {
+  "page": "basics",
+  "english": "Who receives it?"
+ },
+ {
+  "page": "basics",
+  "english": "Poor people, people in debt, stranded travellers and others the Qur’an names. You cannot give it to your own parents, children or wife."
+ },
+ {
+  "page": "basics",
+  "english": "We help you count"
+ },
+ {
+  "page": "basics",
+  "english": "Answer a few easy questions. We tell you exactly what to give. It is free, and you do not need an account."
+ },
+ {
+  "page": "zakat",
+  "english": "Money. Give D25 from every D1,000."
+ },
+ {
+  "page": "zakat",
+  "english": "Gold and silver. Give D25 from every D1,000 of its value."
+ },
+ {
+  "page": "zakat",
+  "english": "Goods to sell. Give D25 from every D1,000 of its value."
+ },
+ {
+  "page": "zakat",
+  "english": "Animals. From 30 cows, 40 sheep or goats, or 5 camels."
+ },
+ {
+  "page": "zakat",
+  "english": "Farm crops. Rain-fed: give 1 bag from every 10."
+ },
+ {
+  "page": "zakat",
+  "english": "Money owed to me. Counted together with your money."
+ },
+ {
+  "page": "zakat",
+  "english": "Investments. Counted together with your money."
+ },
+ {
+  "page": "zakat",
+  "english": "Found treasure. Give 1 part from every 5."
+ },
+ {
+  "page": "questions",
+  "english": "What do you have?"
+ },
+ {
+  "page": "questions",
+  "english": "Tap every picture that is true for you."
+ },
+ {
+  "page": "questions",
+  "english": "How much money do you have?"
+ },
+ {
+  "page": "questions",
+  "english": "Put a number in each box. Leave a box empty if you have none."
+ },
+ {
+  "page": "questions",
+  "english": "How much gold and silver do you have?"
+ },
+ {
+  "page": "questions",
+  "english": "We use today’s price to find what it is worth."
+ },
+ {
+  "page": "questions",
+  "english": "What do you sell?"
+ },
+ {
+  "page": "questions",
+  "english": "Tell us what your goods are worth today."
+ },
+ {
+  "page": "questions",
+  "english": "Does someone owe you money?"
+ },
+ {
+  "page": "questions",
+  "english": "Money you lent is still yours, so it counts."
+ },
+ {
+  "page": "questions",
+  "english": "What are your investments worth?"
+ },
+ {
+  "page": "questions",
+  "english": "Use today’s value."
+ },
+ {
+  "page": "questions",
+  "english": "How many animals do you have?"
+ },
+ {
+  "page": "questions",
+  "english": "Tap plus to count, or type the number."
+ },
+ {
+  "page": "questions",
+  "english": "What did you harvest?"
+ },
+ {
+  "page": "questions",
+  "english": "Tap your crops, then tell us how much."
+ },
+ {
+  "page": "questions",
+  "english": "Did you find buried treasure?"
+ },
+ {
+  "page": "questions",
+  "english": "Old valuables buried in the ground, with no known owner."
+ },
+ {
+  "page": "questions",
+  "english": "Do you owe anyone money?"
+ },
+ {
+  "page": "questions",
+  "english": "We take this away from your wealth first."
+ },
+ {
+  "page": "questions",
+  "english": "Have you had this for one year?"
+ },
+ {
+  "page": "questions",
+  "english": "Zakat on money and animals is once a year."
+ },
+ {
+  "page": "result",
+  "english": "Your Zakat is"
+ },
+ {
+  "page": "result",
+  "english": "May Allah accept it from you."
+ },
+ {
+  "page": "result",
+  "english": "Not due yet"
+ },
+ {
+  "page": "result",
+  "english": "Your Zakat starts when you have had this wealth for one full year. Below is what it would be."
+ },
+ {
+  "page": "result",
+  "english": "No Zakat to give now"
+ },
+ {
+  "page": "result",
+  "english": "What you have is below the minimum. You can still give Sadaqah, any amount, any time."
+ },
+ {
+  "page": "fitr",
+  "english": "Zakat al-Fitr. Food for poor people, so that everyone can eat on Eid."
+ },
+ {
+  "page": "fitr",
+  "english": "How many people are in your home? Count yourself, children and babies."
+ },
+ {
+  "page": "fitr",
+  "english": "For your home, give"
+ },
+ {
+  "page": "fitr",
+  "english": "Or you can pay"
+ },
+ {
+  "page": "fitr",
+  "english": "An organization buys the food and gives it out for you."
+ },
+ {
+  "page": "fitr",
+  "english": "Who gives it?"
+ },
+ {
+  "page": "fitr",
+  "english": "Every Muslim with more food than the home needs for the day and night of Eid. You give for each person you take care of, even babies."
+ },
+ {
+  "page": "fitr",
+  "english": "When?"
+ },
+ {
+  "page": "fitr",
+  "english": "At the end of Ramadan, before the Eid prayer. After the prayer it counts as ordinary Sadaqah."
+ },
+ {
+  "page": "fitr",
+  "english": "Is it my yearly Zakat?"
+ },
+ {
+  "page": "fitr",
+  "english": "No. Yearly Zakat is on wealth you kept for one year. Zakat al-Fitr is food for each person. You may owe both."
+ },
+ {
+  "page": "help",
+  "english": "Ask for help."
+ },
+ {
+  "page": "help",
+  "english": "Tell us what you need"
+ },
+ {
+  "page": "help",
+  "english": "Take photos of your ID card and one paper"
+ },
+ {
+  "page": "help",
+  "english": "Two people check your request"
+ },
+ {
+  "page": "help",
+  "english": "Then people can give to you"
+ },
+ {
+  "page": "help",
+  "english": "It is free. Your papers stay private."
+ },
+ {
+  "page": "help",
+  "english": "What do you need help with?"
+ },
+ {
+  "page": "help",
+  "english": "Hospital or medicine"
+ },
+ {
+  "page": "help",
+  "english": "School"
+ },
+ {
+  "page": "help",
+  "english": "House or rent"
+ },
+ {
+  "page": "help",
+  "english": "Food and daily life"
+ },
+ {
+  "page": "help",
+  "english": "Something else"
+ },
+ {
+  "page": "help",
+  "english": "How much money do you need?"
+ },
+ {
+  "page": "help",
+  "english": "Write the full amount. A good guess is fine."
+ },
+ {
+  "page": "help",
+  "english": "Tell us what happened"
+ },
+ {
+  "page": "help",
+  "english": "Use your own words. People who want to help will read this. You can also tap the microphone on your keyboard and speak."
+ },
+ {
+  "page": "status",
+  "english": "Add your papers"
+ },
+ {
+  "page": "status",
+  "english": "We need photos of your papers before we can check your request."
+ },
+ {
+  "page": "status",
+  "english": "We are checking"
+ },
+ {
+  "page": "status",
+  "english": "You are done. We are checking your request. You do not need to do anything now."
+ },
+ {
+  "page": "status",
+  "english": "We need more"
+ },
+ {
+  "page": "status",
+  "english": "We have a question for you. Answer it below and we will continue."
+ },
+ {
+  "page": "status",
+  "english": "Our message:"
+ },
+ {
+  "page": "status",
+  "english": "Almost ready"
+ },
+ {
+  "page": "status",
+  "english": "We checked your request. One more person must say yes."
+ },
+ {
+  "page": "status",
+  "english": "People can give now"
+ },
+ {
+  "page": "status",
+  "english": "Everyone can see your request and give to you."
+ },
+ {
+  "page": "status",
+  "english": "Finished"
+ },
+ {
+  "page": "status",
+  "english": "Alhamdulillah. You received the full amount."
+ },
+ {
+  "page": "status",
+  "english": "Not accepted"
+ },
+ {
+  "page": "status",
+  "english": "We could not accept this request."
+ },
+ {
+  "page": "status",
+  "english": "Closed"
+ },
+ {
+  "page": "status",
+  "english": "This request is closed."
+ },
+ {
+  "page": "guide",
+  "english": "How to use MyZakat. Tap a picture to hear what to do."
+ },
+ {
+  "page": "guide",
+  "english": "Find and pay my Zakat"
+ },
+ {
+  "page": "guide",
+  "english": "On the Home page, tap the green button."
+ },
+ {
+  "page": "guide",
+  "english": "Tap the pictures of what you have."
+ },
+ {
+  "page": "guide",
+  "english": "Answer the questions. Write the numbers."
+ },
+ {
+  "page": "guide",
+  "english": "We show you what to give."
+ },
+ {
+  "page": "guide",
+  "english": "Tap Pay, choose who receives it, then choose how to pay."
+ },
+ {
+  "page": "guide",
+  "english": "Give Sadaqah"
+ },
+ {
+  "page": "guide",
+  "english": "On the Home page, tap the green heart."
+ },
+ {
+  "page": "guide",
+  "english": "Choose who receives it."
+ },
+ {
+  "page": "guide",
+  "english": "Choose the amount, then choose how to pay."
+ },
+ {
+  "page": "guide",
+  "english": "Give animals or food"
+ },
+ {
+  "page": "guide",
+  "english": "Tap what you want to give, and tell us how many."
+ },
+ {
+  "page": "guide",
+  "english": "We come to collect it, or you bring it to us."
+ },
+ {
+  "page": "guide",
+  "english": "You get a number to follow it."
+ },
+ {
+  "page": "guide",
+  "english": "Ask for help"
+ },
+ {
+  "page": "guide",
+  "english": "Tap the picture of what you need help with."
+ },
+ {
+  "page": "guide",
+  "english": "Write how much money you need."
+ },
+ {
+  "page": "guide",
+  "english": "Tell us what happened. You can tap the microphone on your keyboard and speak."
+ },
+ {
+  "page": "guide",
+  "english": "Take a photo of your ID card and one paper, like a hospital bill."
+ },
+ {
+  "page": "guide",
+  "english": "Two people check it. Then others can give to you."
+ },
+ {
+  "page": "guide",
+  "english": "Pay Zakat al-Fitr"
+ },
+ {
+  "page": "guide",
+  "english": "Count the people in your home, even babies."
+ },
+ {
+  "page": "guide",
+  "english": "Give the food, or pay money."
+ },
+ {
+  "page": "guide",
+  "english": "Do it before the Eid prayer."
+ },
+ {
+  "page": "words",
+  "english": "Zakat",
+  "emoji": "🤲"
+ },
+ {
+  "page": "words",
+  "english": "Sadaqah",
+  "emoji": "💚"
+ },
+ {
+  "page": "words",
+  "english": "Nisab",
+  "emoji": "⚖️"
+ },
+ {
+  "page": "words",
+  "english": "Money",
+  "emoji": "💵"
+ },
+ {
+  "page": "words",
+  "english": "Gold",
+  "emoji": "💍"
+ },
+ {
+  "page": "words",
+  "english": "Cow",
+  "emoji": "🐄"
+ },
+ {
+  "page": "words",
+  "english": "Sheep",
+  "emoji": "🐑"
+ },
+ {
+  "page": "words",
+  "english": "Goat",
+  "emoji": "🐐"
+ },
+ {
+  "page": "words",
+  "english": "Camel",
+  "emoji": "🐪"
+ },
+ {
+  "page": "words",
+  "english": "Rice",
+  "emoji": "🍚"
+ },
+ {
+  "page": "words",
+  "english": "Groundnuts",
+  "emoji": "🥜"
+ },
+ {
+  "page": "words",
+  "english": "Millet",
+  "emoji": "🌾"
+ },
+ {
+  "page": "words",
+  "english": "Maize",
+  "emoji": "🌽"
+ },
+ {
+  "page": "words",
+  "english": "Hospital",
+  "emoji": "🏥"
+ },
+ {
+  "page": "words",
+  "english": "School pupil",
+  "emoji": "🎒"
+ },
+ {
+  "page": "words",
+  "english": "House",
+  "emoji": "🏠"
+ },
+ {
+  "page": "words",
+  "english": "Mosque",
+  "emoji": "🕌"
+ },
+ {
+  "page": "words",
+  "english": "ID card",
+  "emoji": "🪪"
+ },
+ {
+  "page": "words",
+  "english": "Photo",
+  "emoji": "📷"
+ },
+ {
+  "page": "words",
+  "english": "Pay",
+  "emoji": "💳"
+ },
+ {
+  "page": "words",
+  "english": "Yes",
+  "emoji": "✅"
+ },
+ {
+  "page": "words",
+  "english": "No",
+  "emoji": "❌"
+ },
+ {
+  "page": "words",
+  "english": "Next",
+  "emoji": "➡️"
+ },
+ {
+  "page": "words",
+  "english": "Back",
+  "emoji": "⬅️"
+ },
+ {
+  "page": "words",
+  "english": "Ramadan",
+  "emoji": "🌙"
+ },
+ {
+  "page": "words",
+  "english": "Eid",
+  "emoji": "🎉"
+ },
+ {
+  "page": "words",
+  "english": "Family",
+  "emoji": "👨‍👩‍👧"
+ },
+ {
+  "page": "words",
+  "english": "Help",
+  "emoji": "🆘"
+ }
+]

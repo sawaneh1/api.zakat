@@ -616,6 +616,36 @@ Delete a lesson; its FAQs cascade. **200** → `{ "message": "Lesson deleted." }
 
 ---
 
+## Voices in local languages
+
+Phones cannot speak Mandinka or Wolof, so people record the app's sentences. The app
+finds a recording by the exact English sentence. Languages are listed in `config/voice.php`
+and sentences in `resources/voice/phrases.json`; run `php artisan voice:sync` after changing them.
+
+### `GET /voice`  🌐
+Languages with at least one live recording: `[{ code, name }]`.
+
+### `GET /voice/{language}`  🌐
+Live recordings: `[{ english, page, emoji, words, file }]`. Entries with `page: "words"` form the word list.
+
+### `GET /voice/audio/{file}`  🌐
+The MP3. A new recording always has a new `file`, so it can be kept forever.
+
+### `GET /admin/voice/{language}`  🛡️ platform owner only
+Every sentence with its words, recording and whether it is live, plus totals per language.
+
+### `POST /admin/voice/phrases/{id}/{language}`  🛡️ platform owner only
+Multipart: `words` (may be empty) and optional `audio` (MP3, 2 MB). New audio is not live until published.
+
+### `POST /admin/voice/phrases/{id}/{language}/publish`  🛡️ platform owner only
+`{ "published": true }`. `422` when there is no recording yet.
+
+### `GET /admin/voice/phrases/{id}/{language}/audio`  🛡️ platform owner only
+Plays a recording before it is live.
+
+### `POST /admin/voice/words` · `DELETE /admin/voice/words/{id}`  🛡️ platform owner only
+Adds a word (`english`, optional `emoji`) to the word list, or removes one that an admin added.
+
 ## Admin: users & reports
 
 ### `GET /admin/users`  🛡️

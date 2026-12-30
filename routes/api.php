@@ -6,6 +6,8 @@ use App\Http\Controllers\Api\V1\Admin\MosqueAdminController;
 use App\Http\Controllers\Api\V1\Admin\NisabController as AdminNisabController;
 use App\Http\Controllers\Api\V1\Admin\ReportController;
 use App\Http\Controllers\Api\V1\Admin\UserAdminController;
+use App\Http\Controllers\Api\V1\Admin\VoiceAdminController;
+use App\Http\Controllers\Api\V1\VoiceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CampaignDocumentController;
@@ -121,6 +123,11 @@ Route::prefix('v1')->group(function () {
     // ---- Countries ---------------------------------------------------------
     Route::get('countries', [CountryController::class, 'index'])->name('countries.index');
 
+    // ---- Voices in local languages (public) --------------------------------
+    Route::get('voice', [VoiceController::class, 'index'])->name('voice.index');
+    Route::get('voice/audio/{file}', [VoiceController::class, 'audio'])->name('voice.audio');
+    Route::get('voice/{language}', [VoiceController::class, 'show'])->name('voice.show');
+
     // ---- Institutions ------------------------------------------------------
     Route::get('institutions', [InstitutionController::class, 'index'])->name('institutions.index');
 
@@ -198,6 +205,14 @@ Route::prefix('v1')->group(function () {
         Route::get('countries', [CountryAdminController::class, 'index'])->name('countries.index');
         Route::patch('countries/{country}/fitr', [CountryAdminController::class, 'fitr'])->name('countries.fitr');
         Route::middleware('owner')->group(function () {
+            // Voices: the app's sentences recorded in local languages
+            Route::get('voice/{language}', [VoiceAdminController::class, 'index'])->name('voice.index');
+            Route::post('voice/words', [VoiceAdminController::class, 'storeWord'])->name('voice.words.store');
+            Route::delete('voice/words/{phrase}', [VoiceAdminController::class, 'destroyWord'])->name('voice.words.destroy');
+            Route::post('voice/phrases/{phrase}/{language}', [VoiceAdminController::class, 'save'])->name('voice.save');
+            Route::post('voice/phrases/{phrase}/{language}/publish', [VoiceAdminController::class, 'publish'])->name('voice.publish');
+            Route::get('voice/phrases/{phrase}/{language}/audio', [VoiceAdminController::class, 'audio'])->name('voice.audio');
+
             Route::post('countries', [CountryAdminController::class, 'store'])->name('countries.store');
             Route::post('countries/{country}/status', [CountryAdminController::class, 'status'])->name('countries.status');
             Route::post('countries/{country}/admins', [CountryAdminController::class, 'inviteAdmin'])->name('countries.admins.store');
