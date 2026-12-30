@@ -87,8 +87,8 @@ class VoiceTest extends TestCase
         Sanctum::actingAs(User::factory()->superAdmin()->create());
         $this->save(['words' => 'only written'])->assertOk();
         $this->postJson("/api/v1/admin/voice/phrases/{$this->phrase->id}/mandinka/publish", ['published' => true])->assertStatus(422);
-        $this->save(['words' => 'x'], 'fula')->assertNotFound();
-        $this->getJson('/api/v1/voice/fula')->assertNotFound();
+        $this->save(['words' => 'x'], 'jola')->assertNotFound();
+        $this->getJson('/api/v1/voice/jola')->assertNotFound();
         $this->save(['words' => 'x', 'audio' => $this->upload('<?php echo 1;')])->assertStatus(422);
     }
 

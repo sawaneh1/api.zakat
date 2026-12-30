@@ -13,7 +13,7 @@ return [
     'languages' => [
         'mandinka' => ['name' => 'Mandinka', 'enabled' => true],
         'wolof' => ['name' => 'Wolof', 'enabled' => true],
-        'fula' => ['name' => 'Fula', 'enabled' => false],
+        'fula' => ['name' => 'Fula', 'enabled' => true],
         'jola' => ['name' => 'Jola', 'enabled' => false],
     ],
 ];
