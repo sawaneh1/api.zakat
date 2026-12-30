@@ -13,14 +13,15 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 /** What the app plays: only recordings an admin has put live. */
 class VoiceController extends Controller
 {
-    /** Languages with at least one live recording. */
+    /** Languages with at least one live recording, and the one that says hello in each. */
     public function index(): JsonResponse
     {
         $live = $this->live()->distinct()->pluck('language')->all();
+        $hello = $this->live()->whereRelation('phrase', 'page', 'welcome')->pluck('file', 'language');
 
         return response()->json(['data' => collect(VoiceService::languages())
             ->only($live)
-            ->map(fn (string $name, string $code) => ['code' => $code, 'name' => $name])
+            ->map(fn (string $name, string $code) => ['code' => $code, 'name' => $name, 'hello' => $hello[$code] ?? null])
             ->values()]);
     }
 
@@ -37,7 +38,7 @@ class VoiceController extends Controller
             'emoji' => $r->phrase->emoji,
             'words' => $r->words,
             'file' => $r->file,
-        ])->values()]);
+        ])->values(), 'unit_first' => VoiceService::unitFirst($language)]);
     }
 
     /** Sent as a file so iPhones can ask for parts of it, which they need to play sound. */

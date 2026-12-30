@@ -33,7 +33,7 @@ class VoiceAdminController extends Controller
         return response()->json([
             'data' => VoicePhraseResource::collection($phrases),
             'languages' => collect(VoiceService::languages())
-                ->map(fn (string $name, string $code) => ['code' => $code, 'name' => $name, 'live' => (int) ($live[$code] ?? 0)])
+                ->map(fn (string $name, string $code) => ['code' => $code, 'name' => $name, 'live' => (int) ($live[$code] ?? 0), 'unit_first' => VoiceService::unitFirst($code)])
                 ->values(),
         ]);
     }

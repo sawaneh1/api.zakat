@@ -58,12 +58,23 @@ class VoiceTest extends TestCase
 
         $this->postJson("/api/v1/admin/voice/phrases/{$this->phrase->id}/mandinka/publish", ['published' => true])->assertOk();
 
-        $this->getJson('/api/v1/voice')->assertJsonPath('data', [['code' => 'mandinka', 'name' => 'Mandinka']]);
+        $this->getJson('/api/v1/voice')->assertJsonPath('data', [['code' => 'mandinka', 'name' => 'Mandinka', 'hello' => null]]);
         $this->getJson('/api/v1/voice/mandinka')->assertJsonPath('data.0.english', 'What is Zakat?')
-            ->assertJsonPath('data.0.words', 'local words')->assertJsonPath('data.0.file', $file);
-        $this->getJson('/api/v1/voice/wolof')->assertOk()->assertJsonCount(0, 'data');
+            ->assertJsonPath('data.0.words', 'local words')->assertJsonPath('data.0.file', $file)->assertJsonPath('unit_first', true);
+        $this->getJson('/api/v1/voice/wolof')->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('unit_first', false);
         // iPhones ask for a part of the file first.
         $this->get("/api/v1/voice/audio/$file", ['Range' => 'bytes=0-1'])->assertStatus(206)->assertHeader('Content-Type', 'audio/mpeg');
+    }
+
+    #[Test]
+    public function each_language_can_say_hello_before_it_is_chosen(): void
+    {
+        Sanctum::actingAs(User::factory()->superAdmin()->create());
+        $this->phrase = VoicePhrase::where('page', 'welcome')->firstOrFail();
+        $file = $this->save(['words' => 'hello', 'audio' => $this->sound()], 'wolof')->json('data.file');
+        $this->postJson("/api/v1/admin/voice/phrases/{$this->phrase->id}/wolof/publish", ['published' => true])->assertOk();
+
+        $this->getJson('/api/v1/voice')->assertJsonPath('data', [['code' => 'wolof', 'name' => 'Wolof', 'hello' => $file]]);
     }
 
     #[Test]

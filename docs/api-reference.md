@@ -623,10 +623,13 @@ finds a recording by the exact English sentence. Languages are listed in `config
 and sentences in `resources/voice/phrases.json`; run `php artisan voice:sync` after changing them.
 
 ### `GET /voice`  🌐
-Languages with at least one live recording: `[{ code, name }]`.
+Languages with at least one live recording: `[{ code, name, hello }]`.
+`hello` is the `file` that greets people in that language, or `null`.
 
 ### `GET /voice/{language}`  🌐
 Live recordings: `[{ english, page, emoji, words, file }]`. Entries with `page: "words"` form the word list.
+Entries with `page: "numbers"` are joined to say amounts: D1,250 is "Dalasi", "Number 1,000", "And, between two numbers",
+"Number 200", "And, between two numbers", "Number 50". Beside `data`, `unit_first` says whether "Dalasi" comes before the number.
 
 ### `GET /voice/audio/{file}`  🌐
 The MP3. A new recording always has a new `file`, so it can be kept forever.

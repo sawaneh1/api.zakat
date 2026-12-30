@@ -658,5 +658,318 @@
   "page": "words",
   "english": "Help",
   "emoji": "🆘"
+ },
+ {
+  "page": "numbers",
+  "english": "Dalasi",
+  "emoji": "💵"
+ },
+ {
+  "page": "numbers",
+  "english": "Bututs",
+  "emoji": "🪙"
+ },
+ {
+  "page": "numbers",
+  "english": "Kilos",
+  "emoji": "⚖️"
+ },
+ {
+  "page": "numbers",
+  "english": "And, between two numbers",
+  "emoji": "➕"
+ },
+ {
+  "page": "numbers",
+  "english": "And a half",
+  "emoji": "➗"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 1"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 2"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 3"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 4"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 5"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 6"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 7"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 8"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 9"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 10"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 11"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 12"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 13"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 14"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 15"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 16"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 17"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 18"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 19"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 20"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 30"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 40"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 50"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 60"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 70"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 80"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 90"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 100"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 200"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 300"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 400"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 500"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 600"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 700"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 800"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 900"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 1,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 2,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 3,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 4,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 5,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 6,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 7,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 8,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 9,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 10,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 20,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 30,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 40,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 50,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 60,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 70,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 80,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 90,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 100,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 200,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 300,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 400,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 500,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 600,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 700,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 800,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 900,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 1,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 2,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 3,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 4,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 5,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 6,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 7,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 8,000,000"
+ },
+ {
+  "page": "numbers",
+  "english": "Number 9,000,000"
  }
 ]

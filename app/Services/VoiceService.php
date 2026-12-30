@@ -26,6 +26,12 @@ class VoiceService
         );
     }
 
+    /** Whether people say "dalasi 100" and not "100 dalasi". */
+    public static function unitFirst(string $language): bool
+    {
+        return (bool) config("voice.languages.$language.unit_first", false);
+    }
+
     /** Brings the list of sentences up to date with the app. Recordings are never deleted here. */
     public function sync(): int
     {
