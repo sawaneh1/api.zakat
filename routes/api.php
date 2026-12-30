@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V1\Admin\UserAdminController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CampaignController;
 use App\Http\Controllers\Api\V1\CampaignDocumentController;
+use App\Http\Controllers\Api\V1\CampaignMessageController;
 use App\Http\Controllers\Api\V1\DonationController;
 use App\Http\Controllers\Api\V1\Admin\AuditLogController;
 use App\Http\Controllers\Api\V1\Admin\LessonAdminController;
@@ -100,6 +101,9 @@ Route::prefix('v1')->group(function () {
         Route::post('campaigns/{campaign}/resubmit', [CampaignController::class, 'resubmit'])->name('campaigns.resubmit');
         Route::post('campaigns/{campaign}/documents', [CampaignDocumentController::class, 'store'])
             ->middleware('throttle:uploads')->name('campaigns.documents.store');
+        Route::post('campaigns/{campaign}/messages', [CampaignMessageController::class, 'store'])
+            ->middleware('throttle:uploads')->name('campaigns.messages.store');
+        Route::post('campaigns/{campaign}/messages/read', [CampaignMessageController::class, 'read'])->name('campaigns.messages.read');
         Route::scopeBindings()->group(function () {
             Route::get('campaigns/{campaign}/documents/{document}', [CampaignDocumentController::class, 'show'])->name('campaigns.documents.show');
             Route::delete('campaigns/{campaign}/documents/{document}', [CampaignDocumentController::class, 'destroy'])->name('campaigns.documents.destroy');
@@ -211,6 +215,7 @@ Route::prefix('v1')->group(function () {
         Route::get('campaigns/{campaign}', [CampaignAdminController::class, 'show'])->name('campaigns.show');
         Route::post('campaigns/{campaign}/verify', [CampaignAdminController::class, 'verify'])->name('campaigns.verify');
         Route::post('campaigns/{campaign}/request-info', [CampaignAdminController::class, 'requestInfo'])->name('campaigns.request-info');
+        Route::post('campaigns/{campaign}/messages', [CampaignAdminController::class, 'message'])->name('campaigns.messages');
         Route::post('campaigns/{campaign}/approve', [CampaignAdminController::class, 'approve'])->name('campaigns.approve');
         Route::post('campaigns/{campaign}/reject', [CampaignAdminController::class, 'reject'])->name('campaigns.reject');
 

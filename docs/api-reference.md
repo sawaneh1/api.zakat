@@ -538,6 +538,20 @@ Second admin. `verified` → `active`. **422** for the admin who verified it, or
 
 ### `POST /admin/campaigns/{id}/request-info`  🛡️
 Body: `message` (the owner reads it). `pending` or `verified` → `needs_info`.
+Same as a message below with `needs_answer: true`.
+
+### `POST /admin/campaigns/{id}/messages`  🛡️
+Body: `body`, `needs_answer` (bool), optional `document_type` (the paper you want; only with a question).
+A question moves the request to `needs_info`; a plain message changes nothing.
+**422** once the request is approved or rejected.
+
+### `POST /campaigns/{id}/messages`  🔒 owner only
+Multipart: `body` and/or `file` (+ `type`), optional `reply_to_id` (a question; default is the oldest open one).
+When every question has an answer the request returns to `pending` by itself.
+Files join the request's documents, so they are refused after the check.
+
+### `POST /campaigns/{id}/messages/read`  🔒 owner or admin
+Marks what the other side wrote as seen. **204**. Lists carry `has_unread`.
 
 ### `POST /admin/campaigns/{id}/reject`  🛡️
 Body: `reason` (the owner reads it). Any status before `active` → `rejected`.

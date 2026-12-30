@@ -27,6 +27,8 @@ class CampaignResource extends JsonResource
             'is_urgent' => $this->is_urgent,
             'status' => $this->status,
             'accepts_zakat' => $this->accepts_zakat,
+            // Only in the owner's and the admins' lists.
+            'has_unread' => $this->whenHas('has_unread'),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

@@ -102,7 +102,12 @@ class CampaignApprovalService
             [Campaign::STATUS_NEEDS_INFO],
             'resubmitted',
             $owner,
-            fn () => ['status' => Campaign::STATUS_PENDING, 'review_note' => null],
+            function (Campaign $c) {
+                // The owner says they are done, even if they answered by editing the request.
+                $c->messages()->openQuestions()->update(['answered_at' => now()]);
+
+                return ['status' => Campaign::STATUS_PENDING, 'review_note' => null];
+            },
         );
     }
 

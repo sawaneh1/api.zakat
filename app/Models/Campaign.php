@@ -91,6 +91,11 @@ class Campaign extends Model
         return $this->hasMany(CampaignCheck::class)->latest('created_at');
     }
 
+    public function messages(): HasMany
+    {
+        return $this->hasMany(CampaignMessage::class)->orderBy('created_at')->orderBy('id');
+    }
+
     public function isPublic(): bool
     {
         return in_array($this->status, self::PUBLIC_STATUSES, true);
@@ -100,6 +105,12 @@ class Campaign extends Model
     public function isEditableByOwner(): bool
     {
         return in_array($this->status, [self::STATUS_PENDING, self::STATUS_NEEDS_INFO], true);
+    }
+
+    /** The reviewers and the owner can talk until there is a final decision. */
+    public function isUnderReview(): bool
+    {
+        return in_array($this->status, [self::STATUS_PENDING, self::STATUS_NEEDS_INFO, self::STATUS_VERIFIED], true);
     }
 
     public function donations(): HasMany

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 class CampaignDocumentService
 {
-    public const MAX_DOCUMENTS = 10;
+    public const MAX_DOCUMENTS = 15;
 
     public function __construct(private readonly AuditLogger $audit)
     {

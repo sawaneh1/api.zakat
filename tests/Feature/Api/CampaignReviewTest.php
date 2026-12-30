@@ -5,6 +5,7 @@ namespace Tests\Feature\Api;
 use App\Models\Campaign;
 use App\Models\CampaignDocument;
 use App\Models\User;
+use App\Services\CampaignDocumentService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -236,7 +237,7 @@ class CampaignReviewTest extends TestCase
             ->assertJsonValidationErrors('file');
         $this->upload($campaign, UploadedFile::fake()->image('big.jpg')->size(9000))->assertJsonValidationErrors('file');
         $this->upload($campaign, type: 'nonsense')->assertJsonValidationErrors('type');
-        for ($i = 0; $i < 10; $i++) {
+        for ($i = 0; $i < CampaignDocumentService::MAX_DOCUMENTS; $i++) {
             $this->upload($campaign)->assertCreated();
         }
         $this->upload($campaign)->assertStatus(422);

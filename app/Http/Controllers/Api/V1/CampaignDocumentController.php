@@ -26,7 +26,7 @@ class CampaignDocumentController extends Controller
     {
         $this->documents->add($campaign, $request->file('file'), $request->validated('type'), $request->user());
 
-        return (new CampaignReviewResource($campaign->fresh('documents')))->response()->setStatusCode(201);
+        return (new CampaignReviewResource($campaign->fresh(['documents', 'messages.document'])))->response()->setStatusCode(201);
     }
 
     /** Streams the file to the owner or an admin. Every admin view is recorded. */
@@ -51,6 +51,6 @@ class CampaignDocumentController extends Controller
         $this->authorize('manageDocuments', $campaign);
         $this->documents->remove($campaign, $document, $request->user());
 
-        return new CampaignReviewResource($campaign->fresh('documents'));
+        return new CampaignReviewResource($campaign->fresh(['documents', 'messages.document']));
     }
 }

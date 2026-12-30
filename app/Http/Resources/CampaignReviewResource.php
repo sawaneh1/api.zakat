@@ -30,6 +30,22 @@ class CampaignReviewResource extends CampaignResource
                 'size' => $d->size,
                 'created_at' => $d->created_at,
             ])),
+            'can_message' => $this->isUnderReview(),
+            'messages' => $this->whenLoaded('messages', fn () => $this->messages->map(fn ($m) => [
+                'id' => $m->id,
+                'from_admin' => $m->from_admin,
+                'body' => $m->body,
+                'document_type' => $m->document_type,
+                // Null with a document_type on an answer means the owner removed the file.
+                'document' => $m->document?->only(['id', 'type', 'original_name', 'mime_type', 'size', 'created_at']),
+                'needs_answer' => $m->needs_answer,
+                'answered_at' => $m->answered_at,
+                'reply_to_id' => $m->reply_to_id,
+                'read_at' => $m->read_at,
+                'created_at' => $m->created_at,
+                // Owners hear from the organization, not from a named reviewer.
+                ...($isAdmin ? ['by' => $m->user?->name] : []),
+            ])),
             // Internal notes and contact details are for admins only.
             $this->mergeWhen($isAdmin, fn () => [
                 'zakat_category' => $this->zakat_category,

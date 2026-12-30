@@ -7,14 +7,19 @@ use App\Http\Requests\VerifyCampaignRequest;
 use App\Http\Resources\CampaignResource;
 use App\Http\Resources\CampaignReviewResource;
 use App\Models\Campaign;
+use App\Models\CampaignDocument;
 use App\Services\CampaignApprovalService;
+use App\Services\CampaignMessageService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class CampaignAdminController extends Controller
 {
-    public function __construct(private readonly CampaignApprovalService $approvals)
-    {
+    public function __construct(
+        private readonly CampaignApprovalService $approvals,
+        private readonly CampaignMessageService $messages,
+    ) {
     }
 
     /** All campaigns regardless of status, optionally filtered. */
@@ -25,6 +30,7 @@ class CampaignAdminController extends Controller
         $campaigns = Campaign::query()
             ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
             ->when($request->filled('type'), fn ($q) => $q->where('type', $request->query('type')))
+            ->withExists(['messages as has_unread' => fn ($q) => $q->unreadFrom(admin: false)])
             ->latest()
             ->paginate(20);
 
@@ -49,7 +55,22 @@ class CampaignAdminController extends Controller
         $this->authorize('moderate', Campaign::class);
         $data = $request->validate(['message' => ['required', 'string', 'min:5', 'max:500']]);
 
-        return $this->review($this->approvals->requestInfo($campaign, $request->user(), $data['message']));
+        return $this->review($this->messages->ask($campaign, $request->user(), $data['message']));
+    }
+
+    /** Writes to the owner: a question that waits for an answer, or just a message. */
+    public function message(Request $request, Campaign $campaign): CampaignReviewResource
+    {
+        $this->authorize('moderate', Campaign::class);
+        $data = $request->validate([
+            'body' => ['required', 'string', 'min:2', 'max:1000'],
+            'needs_answer' => ['required', 'boolean'],
+            'document_type' => ['nullable', 'prohibited_unless:needs_answer,true', Rule::in(CampaignDocument::TYPES)],
+        ]);
+
+        return $this->review($data['needs_answer']
+            ? $this->messages->ask($campaign, $request->user(), $data['body'], $data['document_type'] ?? null)
+            : $this->messages->tell($campaign, $request->user(), $data['body']));
     }
 
     public function approve(Request $request, Campaign $campaign): CampaignReviewResource
@@ -69,6 +90,6 @@ class CampaignAdminController extends Controller
 
     private function review(Campaign $campaign): CampaignReviewResource
     {
-        return new CampaignReviewResource($campaign->load('documents', 'owner', 'mosque', 'checks.user'));
+        return new CampaignReviewResource($campaign->load('documents', 'owner', 'mosque', 'checks.user', 'messages.document', 'messages.user'));
     }
 }

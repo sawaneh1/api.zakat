@@ -45,7 +45,7 @@ class CampaignController extends Controller
         abort_unless($campaign->isPublic() || $canReview, 404);
 
         return $canReview
-            ? new CampaignReviewResource($campaign->load('documents'))
+            ? new CampaignReviewResource($campaign->load('documents', 'messages.document'))
             : new CampaignResource($campaign);
     }
 
@@ -53,7 +53,8 @@ class CampaignController extends Controller
     public function mine(Request $request): AnonymousResourceCollection
     {
         return CampaignReviewResource::collection(
-            Campaign::query()->where('owner_id', $request->user()->id)->with('documents')->latest()->paginate(20)
+            Campaign::query()->where('owner_id', $request->user()->id)->with('documents')
+                ->withExists(['messages as has_unread' => fn ($q) => $q->unreadFrom(admin: true)])->latest()->paginate(20)
         );
     }
 
@@ -62,7 +63,7 @@ class CampaignController extends Controller
     {
         $this->authorize('manageDocuments', $campaign);
 
-        return new CampaignReviewResource($this->approvals->resubmit($campaign, $request->user())->load('documents'));
+        return new CampaignReviewResource($this->approvals->resubmit($campaign, $request->user())->load('documents', 'messages.document'));
     }
 
     public function store(CreateCampaignRequest $request): CampaignResource
