@@ -13,6 +13,9 @@ class VoicePhrase extends Model
 
     public const PAGE_WORDS = 'words';
 
+    /** Buttons and other small words: people see them, so writing is enough. */
+    public const PAGE_LABELS = 'labels';
+
     protected $fillable = ['english', 'page', 'emoji', 'position', 'is_custom', 'is_active'];
 
     protected function casts(): array

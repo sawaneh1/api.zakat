@@ -71,6 +71,9 @@ class VoiceService
                 $old = $recording->path();
                 $recording->fill(['file' => $file, 'is_published' => false]);
             }
+            if (! $recording->file && blank($words)) {
+                $recording->is_published = false;
+            }
             $recording->save();
             $this->audit->log('voice.saved', $recording, new: [
                 'english' => $phrase->english, 'language' => $language, 'words' => $words, 'new_sound' => (bool) $file,
@@ -89,7 +92,8 @@ class VoiceService
     public function publish(VoicePhrase $phrase, string $language, bool $published, User $admin): VoiceRecording
     {
         $recording = $phrase->recordings()->where('language', $language)->first();
-        if ($published && ! $recording?->file) {
+        $written = $phrase->page === VoicePhrase::PAGE_LABELS && filled($recording?->words);
+        if ($published && ! $recording?->file && ! $written) {
             throw new DomainException('Record this sentence first.');
         }
         abort_unless((bool) $recording, 404);

@@ -104,6 +104,24 @@ class VoiceTest extends TestCase
     }
 
     #[Test]
+    public function a_button_word_can_go_live_with_only_its_writing(): void
+    {
+        Sanctum::actingAs(User::factory()->superAdmin()->create());
+        $this->phrase = VoicePhrase::where('page', 'labels')->firstOrFail();
+        $publish = "/api/v1/admin/voice/phrases/{$this->phrase->id}/mandinka/publish";
+        $this->save(['words' => ''])->assertOk();
+        $this->postJson($publish, ['published' => true])->assertStatus(422);
+
+        $this->save(['words' => 'local'])->assertOk();
+        $this->postJson($publish, ['published' => true])->assertOk();
+        $this->getJson('/api/v1/voice/mandinka')->assertJsonPath('data.0.words', 'local')->assertJsonPath('data.0.file', null);
+        // Nobody could hear this language yet, so it is not offered.
+        $this->getJson('/api/v1/voice')->assertJsonCount(0, 'data');
+
+        $this->save(['words' => ''])->assertJsonPath('data.is_published', false);
+    }
+
+    #[Test]
     public function only_the_platform_owner_can_change_voices(): void
     {
         $this->getJson('/api/v1/admin/voice/mandinka')->assertUnauthorized();

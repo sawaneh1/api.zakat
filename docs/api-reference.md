@@ -641,7 +641,7 @@ Every sentence with its words, recording and whether it is live, plus totals per
 Multipart: `words` (may be empty) and optional `audio` (MP3, 2 MB). New audio is not live until published.
 
 ### `POST /admin/voice/phrases/{id}/{language}/publish`  🛡️ platform owner only
-`{ "published": true }`. `422` when there is no recording yet.
+`{ "published": true }`. `422` when there is no recording yet. Entries with `page: "labels"` may go live with only `words`; their `file` is then `null`.
 
 ### `GET /admin/voice/phrases/{id}/{language}/audio`  🛡️ platform owner only
 Plays a recording before it is live.

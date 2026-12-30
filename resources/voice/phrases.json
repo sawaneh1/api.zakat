@@ -1239,5 +1239,321 @@
  {
   "page": "account",
   "english": "Word list. Tap a word to hear it."
+ },
+ {
+  "page": "questions",
+  "english": "Cash with you. At home or in your pocket"
+ },
+ {
+  "page": "questions",
+  "english": "Bank and mobile money. Wave, QMoney, AfriMoney, bank account"
+ },
+ {
+  "page": "questions",
+  "english": "Osusu savings. What you have paid in and not yet received"
+ },
+ {
+  "page": "questions",
+  "english": "Gold. How heavy is it?"
+ },
+ {
+  "page": "questions",
+  "english": "Silver. How heavy is it?"
+ },
+ {
+  "page": "questions",
+  "english": "Goods you are selling. If you sold everything today, how much would you get?"
+ },
+ {
+  "page": "questions",
+  "english": "Customers who owe you. Only money you expect to receive"
+ },
+ {
+  "page": "questions",
+  "english": "People will pay me. Only money you expect to get back"
+ },
+ {
+  "page": "questions",
+  "english": "Investments. What are they worth today?"
+ },
+ {
+  "page": "questions",
+  "english": "What is it worth? Old gold, silver or coins found buried"
+ },
+ {
+  "page": "questions",
+  "english": "Money I must pay back. Loans, credit, unpaid bills"
+ },
+ {
+  "page": "labels",
+  "english": "Home"
+ },
+ {
+  "page": "labels",
+  "english": "Give"
+ },
+ {
+  "page": "labels",
+  "english": "Give Zakat"
+ },
+ {
+  "page": "labels",
+  "english": "Find my Zakat"
+ },
+ {
+  "page": "labels",
+  "english": "How to use the app"
+ },
+ {
+  "page": "labels",
+  "english": "People you can help"
+ },
+ {
+  "page": "labels",
+  "english": "See all"
+ },
+ {
+  "page": "labels",
+  "english": "Mosques"
+ },
+ {
+  "page": "labels",
+  "english": "Organizations"
+ },
+ {
+  "page": "labels",
+  "english": "Continue"
+ },
+ {
+  "page": "labels",
+  "english": "Skip"
+ },
+ {
+  "page": "labels",
+  "english": "Done"
+ },
+ {
+  "page": "labels",
+  "english": "Close"
+ },
+ {
+  "page": "labels",
+  "english": "Send"
+ },
+ {
+  "page": "labels",
+  "english": "Save"
+ },
+ {
+  "page": "labels",
+  "english": "Share"
+ },
+ {
+  "page": "labels",
+  "english": "Try again"
+ },
+ {
+  "page": "labels",
+  "english": "Listen"
+ },
+ {
+  "page": "labels",
+  "english": "Stop"
+ },
+ {
+  "page": "labels",
+  "english": "Listen again"
+ },
+ {
+  "page": "labels",
+  "english": "Do it now"
+ },
+ {
+  "page": "labels",
+  "english": "Change the language"
+ },
+ {
+  "page": "labels",
+  "english": "Language"
+ },
+ {
+  "page": "labels",
+  "english": "Voice"
+ },
+ {
+  "page": "labels",
+  "english": "Read every page to me"
+ },
+ {
+  "page": "labels",
+  "english": "Speak slowly"
+ },
+ {
+  "page": "labels",
+  "english": "Tap your language"
+ },
+ {
+  "page": "labels",
+  "english": "Welcome to MyZakat"
+ },
+ {
+  "page": "labels",
+  "english": "Log Out"
+ },
+ {
+  "page": "labels",
+  "english": "My request"
+ },
+ {
+  "page": "labels",
+  "english": "Animals and food I gave"
+ },
+ {
+  "page": "labels",
+  "english": "I have an account"
+ },
+ {
+  "page": "labels",
+  "english": "Create an account to start"
+ },
+ {
+  "page": "labels",
+  "english": "Create an account"
+ },
+ {
+  "page": "labels",
+  "english": "Email"
+ },
+ {
+  "page": "labels",
+  "english": "Email or Phone"
+ },
+ {
+  "page": "labels",
+  "english": "Password"
+ },
+ {
+  "page": "labels",
+  "english": "Full Name"
+ },
+ {
+  "page": "labels",
+  "english": "Phone number"
+ },
+ {
+  "page": "labels",
+  "english": "Minimum before you must give (Nisab)"
+ },
+ {
+  "page": "labels",
+  "english": "Yearly Zakat on each thing"
+ },
+ {
+  "page": "labels",
+  "english": "See my Zakat"
+ },
+ {
+  "page": "labels",
+  "english": "Your Zakat"
+ },
+ {
+  "page": "labels",
+  "english": "How we worked it out"
+ },
+ {
+  "page": "labels",
+  "english": "Giving to"
+ },
+ {
+  "page": "labels",
+  "english": "Enter an amount"
+ },
+ {
+  "page": "labels",
+  "english": "Amount"
+ },
+ {
+  "page": "labels",
+  "english": "Payment"
+ },
+ {
+  "page": "labels",
+  "english": "How do you want to pay?"
+ },
+ {
+  "page": "labels",
+  "english": "Give anonymously"
+ },
+ {
+  "page": "labels",
+  "english": "Your name will not be stored or shown."
+ },
+ {
+  "page": "labels",
+  "english": "Mobile Money"
+ },
+ {
+  "page": "labels",
+  "english": "Give money"
+ },
+ {
+  "page": "labels",
+  "english": "View Receipt"
+ },
+ {
+  "page": "labels",
+  "english": "Receipt"
+ },
+ {
+  "page": "labels",
+  "english": "You pay"
+ },
+ {
+  "page": "labels",
+  "english": "You give"
+ },
+ {
+  "page": "labels",
+  "english": "How will you give it?"
+ },
+ {
+  "page": "labels",
+  "english": "Give the food"
+ },
+ {
+  "page": "labels",
+  "english": "Count your home first"
+ },
+ {
+  "page": "labels",
+  "english": "How it works"
+ },
+ {
+  "page": "labels",
+  "english": "New message"
+ },
+ {
+  "page": "labels",
+  "english": "Messages"
+ },
+ {
+  "page": "labels",
+  "english": "Write your answer"
+ },
+ {
+  "page": "labels",
+  "english": "Take a photo"
+ },
+ {
+  "page": "labels",
+  "english": "Choose from my phone"
+ },
+ {
+  "page": "labels",
+  "english": "Your ID card"
+ },
+ {
+  "page": "labels",
+  "english": "Something went wrong"
  }
 ]

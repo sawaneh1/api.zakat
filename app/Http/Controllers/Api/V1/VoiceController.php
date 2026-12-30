@@ -16,7 +16,7 @@ class VoiceController extends Controller
     /** Languages with at least one live recording, and the one that says hello in each. */
     public function index(): JsonResponse
     {
-        $live = $this->live()->distinct()->pluck('language')->all();
+        $live = $this->live()->whereNotNull('file')->distinct()->pluck('language')->all();
         $hello = $this->live()->whereRelation('phrase', 'page', 'welcome')->pluck('file', 'language');
 
         return response()->json(['data' => collect(VoiceService::languages())
@@ -60,7 +60,6 @@ class VoiceController extends Controller
     {
         return VoiceRecording::query()
             ->where('is_published', true)
-            ->whereNotNull('file')
             ->whereIn('language', array_keys(VoiceService::languages()))
             ->whereHas('phrase', fn (Builder $q) => $q->where('is_active', true));
     }
