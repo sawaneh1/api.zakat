@@ -345,6 +345,10 @@ Only in `pending` or `needs_info`.
 
 After `needs_info`: puts the request back to `pending`.
 
+### `PATCH /auth/phone`  🔒
+Body: `phone` (null removes it, unless the account has no email). SMS about the
+person's help requests goes to this number.
+
 ### `POST /auth/become-seeker`  👤 (donor)
 
 Turns a donor account into `individual_seeker` so it can ask for help. **403** for

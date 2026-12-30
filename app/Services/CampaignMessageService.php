@@ -19,6 +19,7 @@ class CampaignMessageService
         private readonly CampaignApprovalService $approvals,
         private readonly CampaignDocumentService $documents,
         private readonly AuditLogger $audit,
+        private readonly OwnerNotifier $notifier,
     ) {
     }
 
@@ -33,6 +34,7 @@ class CampaignMessageService
             } else {
                 $fresh = $this->approvals->requestInfo($fresh, $admin, $body);
             }
+            $this->notifier->newMessage($fresh);
             $this->record($fresh, $admin, true, ['body' => $body, 'document_type' => $documentType, 'needs_answer' => true]);
 
             return $fresh;
@@ -45,6 +47,7 @@ class CampaignMessageService
         return DB::transaction(function () use ($campaign, $admin, $body) {
             $fresh = $this->lockOpen($campaign);
             $this->guardNotOwner($fresh, $admin);
+            $this->notifier->newMessage($fresh);
             $this->record($fresh, $admin, true, ['body' => $body]);
 
             return $fresh;

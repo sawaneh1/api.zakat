@@ -420,6 +420,18 @@
   "english": "This request is closed."
  },
  {
+  "page": "status",
+  "english": "Which phone number can we send a message to?"
+ },
+ {
+  "page": "status",
+  "english": "We will send you an SMS when there is news about your request."
+ },
+ {
+  "page": "status",
+  "english": "We send an SMS to this number when there is news."
+ },
+ {
   "page": "guide",
   "english": "How to use MyZakat. Tap a picture to hear what to do."
  },
@@ -1066,7 +1078,7 @@
  },
  {
   "page": "account",
-  "english": "Create Account. Write your name, your email and a password with at least 8 characters."
+  "english": "Create Account. Write your name, your email, your phone number and a password with at least 8 characters."
  },
  {
   "page": "account",
@@ -1555,5 +1567,9 @@
  {
   "page": "labels",
   "english": "Something went wrong"
+ },
+ {
+  "page": "labels",
+  "english": "Change the number"
  }
 ]

@@ -55,6 +55,7 @@ Route::prefix('v1')->group(function () {
         Route::middleware('auth:sanctum')->group(function () {
             Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
             Route::get('me', [AuthController::class, 'me'])->name('auth.me');
+            Route::patch('phone', [AuthController::class, 'updatePhone'])->name('auth.phone');
             Route::post('become-seeker', [AuthController::class, 'becomeSeeker'])->name('auth.become-seeker');
             Route::post('email/verification-notification', [AuthController::class, 'sendEmailVerification'])
                 ->middleware('throttle:auth')->name('verification.send');

@@ -90,9 +90,15 @@ recorded only (money is returned in person).
 
 ## SMS
 
+**Help requests.** The owner gets an SMS when the Council writes to them, and when
+the request is approved or rejected. It never says what the request is about.
+Several unread messages give one SMS, with a reminder for a message after 24 hours.
+Sent right after the response, so no queue worker is needed; each attempt is in the
+audit log as `campaign.owner_sms`. See `OwnerNotifier`.
+
 `SMS_DRIVER=log` (default) writes messages to the log; `SMS_DRIVER=jokoor` sends
-through Jokoor SMS (**needs a live `sk_live_` key**). Used today for the
-in-kind collection confirmation code (OTP).
+through Jokoor SMS (**needs a live `sk_live_` key**). Used for the
+in-kind collection confirmation code (OTP) and for help requests.
 
 ## Not built yet (recommended next)
 

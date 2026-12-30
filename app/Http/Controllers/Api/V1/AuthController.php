@@ -8,6 +8,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Http\Requests\ResetPasswordRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
+use App\Support\PhoneNumber;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -55,6 +56,19 @@ class AuthController extends Controller
     public function me(Request $request): UserResource
     {
         return new UserResource($request->user());
+    }
+
+    /** Where SMS about their requests goes. Someone with no email signs in with it, so they cannot remove it. */
+    public function updatePhone(Request $request): UserResource
+    {
+        $user = $request->user();
+        $data = $request->validate(
+            ['phone' => [$user->email ? 'nullable' : 'required', 'string', PhoneNumber::RULE]],
+            ['phone.regex' => 'Write a phone number, for example 712 3456.'],
+        );
+        $user->update(['phone' => $data['phone'] ?? null]);
+
+        return new UserResource($user);
     }
 
     /**

@@ -20,8 +20,10 @@ use Illuminate\Support\Facades\DB;
  */
 class CampaignApprovalService
 {
-    public function __construct(private readonly AuditLogger $audit)
-    {
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly OwnerNotifier $notifier,
+    ) {
     }
 
     /**
@@ -137,6 +139,11 @@ class CampaignApprovalService
                 'user_id' => $actor->id, 'outcome' => $outcome, 'method' => $method, 'notes' => $notes,
             ]);
             $this->audit->log("campaign.{$outcome}", $fresh, $old, ['status' => $fresh->status], $actor);
+            match ($outcome) {
+                'approved' => $this->notifier->approved($fresh),
+                'rejected' => $this->notifier->rejected($fresh),
+                default => null,
+            };
 
             return $fresh;
         });
