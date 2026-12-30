@@ -971,5 +971,273 @@
  {
   "page": "numbers",
   "english": "Number 9,000,000"
+ },
+ {
+  "page": "giving",
+  "english": "Help someone. These people and causes have been checked by MyZakat."
+ },
+ {
+  "page": "giving",
+  "english": "No one is asking for help right now. You can still give today. Choose an organization and they will share it out."
+ },
+ {
+  "page": "giving",
+  "english": "This person needs help. Here is their story."
+ },
+ {
+  "page": "giving",
+  "english": "This mosque needs help. Here is what it needs."
+ },
+ {
+  "page": "giving",
+  "english": "Tap the green button to give."
+ },
+ {
+  "page": "giving",
+  "english": "Where should your gift go?"
+ },
+ {
+  "page": "giving",
+  "english": "You choose for me"
+ },
+ {
+  "page": "giving",
+  "english": "A person or family"
+ },
+ {
+  "page": "giving",
+  "english": "A mosque"
+ },
+ {
+  "page": "giving",
+  "english": "Tap one, then tap the green button."
+ },
+ {
+  "page": "giving",
+  "english": "How much do you want to give? Write the amount, then tap the green button."
+ },
+ {
+  "page": "giving",
+  "english": "You are giving"
+ },
+ {
+  "page": "giving",
+  "english": "Choose how you want to pay. Then tap the green button."
+ },
+ {
+  "page": "giving",
+  "english": "Payment Successful!"
+ },
+ {
+  "page": "giving",
+  "english": "This is your receipt. You can share it."
+ },
+ {
+  "page": "giving",
+  "english": "Give animals or food. Write what you have and how we can reach you. We can come to collect it, or you can bring it."
+ },
+ {
+  "page": "giving",
+  "english": "Here you can see if your animals or food have been collected."
+ },
+ {
+  "page": "giving",
+  "english": "Here are the animals and food you have given."
+ },
+ {
+  "page": "giving",
+  "english": "These organizations collect Zakat and share it out. Tap one to give or to call."
+ },
+ {
+  "page": "giving",
+  "english": "These mosques have been checked. Tap one to see what it needs."
+ },
+ {
+  "page": "account",
+  "english": "Me. Here you find your gifts, your Zakat and your settings."
+ },
+ {
+  "page": "account",
+  "english": "Sign in or create an account, so you can see your gifts again."
+ },
+ {
+  "page": "account",
+  "english": "Sign In. Write your email or phone number, then your password."
+ },
+ {
+  "page": "account",
+  "english": "Create Account. Write your name, your email and a password with at least 8 characters."
+ },
+ {
+  "page": "account",
+  "english": "Forgot Password. Write your email, and we will send you a link to choose a new one."
+ },
+ {
+  "page": "account",
+  "english": "Reset Password. Write the code from the email, then a new password."
+ },
+ {
+  "page": "account",
+  "english": "Donation History. Here you see everything you have given."
+ },
+ {
+  "page": "account",
+  "english": "My Zakat Calculations. Tap one to see it again."
+ },
+ {
+  "page": "account",
+  "english": "Settings. Here you can change the language and the voice."
+ },
+ {
+  "page": "questions",
+  "english": "Money. Cash, bank, Wave, osusu"
+ },
+ {
+  "page": "questions",
+  "english": "Gold and silver. Jewellery, coins"
+ },
+ {
+  "page": "questions",
+  "english": "Goods to sell. Shop, market, trade"
+ },
+ {
+  "page": "questions",
+  "english": "Animals. Cows, sheep, goats, camels"
+ },
+ {
+  "page": "questions",
+  "english": "Farm crops. Rice, groundnuts, millet"
+ },
+ {
+  "page": "questions",
+  "english": "Money owed to me. Loans people will pay back"
+ },
+ {
+  "page": "questions",
+  "english": "Investments. Shares, business partner"
+ },
+ {
+  "page": "questions",
+  "english": "Found treasure. Old buried gold or coins"
+ },
+ {
+  "page": "questions",
+  "english": "Yes, one year or more"
+ },
+ {
+  "page": "questions",
+  "english": "No, not yet"
+ },
+ {
+  "page": "fitr",
+  "english": "Pay, and we give it for you. Good if you are far away or busy"
+ },
+ {
+  "page": "fitr",
+  "english": "Give the food myself. Bring it, or we can collect it"
+ },
+ {
+  "page": "answers",
+  "english": "Help. Tap a question to hear the answer."
+ },
+ {
+  "page": "answers",
+  "english": "Understanding Zakat. Tap a question to hear the answer."
+ },
+ {
+  "page": "answers",
+  "english": "How do I find my Zakat?"
+ },
+ {
+  "page": "answers",
+  "english": "On the Home page, tap “Find my Zakat”. Tap the pictures of what you have, then answer the questions. We tell you what to give."
+ },
+ {
+  "page": "answers",
+  "english": "I cannot read well. What can I do?"
+ },
+ {
+  "page": "answers",
+  "english": "Tap the speaker 🔊 on any question and the phone reads it to you. In Settings you can choose your language and turn on “Read every page to me”."
+ },
+ {
+  "page": "answers",
+  "english": "Do I need an account?"
+ },
+ {
+  "page": "answers",
+  "english": "No. You can calculate and give without one. With an account you can see your past calculations and payments again."
+ },
+ {
+  "page": "answers",
+  "english": "How do I pay?"
+ },
+ {
+  "page": "answers",
+  "english": "After your Zakat is shown, tap “Pay”, choose who receives it, then choose Wave, QMoney, AfriMoney, Yonna or a bank card."
+ },
+ {
+  "page": "answers",
+  "english": "Can I give a cow, a sheep or rice instead of money?"
+ },
+ {
+  "page": "answers",
+  "english": "Yes. Tap “Give animals or food”. Someone can come to collect it, or you can bring it to a collection centre. You get a number to follow it."
+ },
+ {
+  "page": "answers",
+  "english": "I need help myself. What do I do?"
+ },
+ {
+  "page": "answers",
+  "english": "Open Me, then “Ask for help”. Tell us what you need and take a photo of your ID card and one paper, like a hospital bill. Two people check it, then others can give to you."
+ },
+ {
+  "page": "answers",
+  "english": "I paid but it says it is not confirmed. What now?"
+ },
+ {
+  "page": "answers",
+  "english": "Wait a few minutes, then look in Me → Donation History. Don’t pay a second time before checking. If you paid without an account, check the message from your mobile money."
+ },
+ {
+  "page": "answers",
+  "english": "Does it work without internet?"
+ },
+ {
+  "page": "answers",
+  "english": "You can calculate without internet once the app has been opened with internet before. You need internet to pay."
+ },
+ {
+  "page": "labels",
+  "english": "All"
+ },
+ {
+  "page": "labels",
+  "english": "Medical"
+ },
+ {
+  "page": "labels",
+  "english": "Education"
+ },
+ {
+  "page": "labels",
+  "english": "Housing"
+ },
+ {
+  "page": "labels",
+  "english": "General"
+ },
+ {
+  "page": "labels",
+  "english": "Infrastructure"
+ },
+ {
+  "page": "labels",
+  "english": "Zakat al-Fitr"
+ },
+ {
+  "page": "account",
+  "english": "Word list. Tap a word to hear it."
  }
 ]
