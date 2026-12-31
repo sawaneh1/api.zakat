@@ -35,6 +35,7 @@ class CampaignReviewResource extends CampaignResource
                 'id' => $m->id,
                 'from_admin' => $m->from_admin,
                 'body' => $m->body,
+                'voice' => $m->voice_path ? ['seconds' => $m->voice_seconds] : null,
                 'document_type' => $m->document_type,
                 // Null with a document_type on an answer means the owner removed the file.
                 'document' => $m->document?->only(['id', 'type', 'original_name', 'mime_type', 'size', 'created_at']),

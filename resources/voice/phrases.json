@@ -432,6 +432,14 @@
   "english": "We send an SMS to this number when there is news."
  },
  {
+  "page": "status",
+  "english": "You can speak your answer. Tap the microphone, talk, then tap Stop."
+ },
+ {
+  "page": "status",
+  "english": "Listen to it, then tap Send."
+ },
+ {
   "page": "guide",
   "english": "How to use MyZakat. Tap a picture to hear what to do."
  },
@@ -1571,5 +1579,17 @@
  {
   "page": "labels",
   "english": "Change the number"
+ },
+ {
+  "page": "labels",
+  "english": "Speak your message"
+ },
+ {
+  "page": "labels",
+  "english": "Record again"
+ },
+ {
+  "page": "labels",
+  "english": "Voice message"
  }
 ]

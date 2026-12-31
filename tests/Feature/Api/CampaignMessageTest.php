@@ -164,4 +164,72 @@ class CampaignMessageTest extends TestCase
         $this->postJson("/api/v1/campaigns/{$this->campaign->id}/resubmit")->assertOk()->assertJsonPath('data.status', 'pending');
         $this->assertSame(0, $this->campaign->messages()->openQuestions()->count());
     }
+
+    /** A real, tiny sound, because the type is read from the content. */
+    private function sound(string $kind = 'm4a'): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent("voice.{$kind}", $kind === 'mp3'
+            ? str_repeat("\xFF\xFB\x90\x64".str_repeat("\0", 413), 4)
+            : "\0\0\0\x1CftypM4A \0\0\0\0M4A mp42isom".str_repeat("\0", 400));
+    }
+
+    #[Test]
+    public function people_can_answer_with_their_voice(): void
+    {
+        $question = $this->ask('What happened?')->assertOk()->json('data.messages.0.id');
+
+        $message = $this->reply(['voice' => $this->sound(), 'voice_seconds' => 12, 'reply_to_id' => $question])
+            ->assertCreated()
+            ->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.messages.1.voice.seconds', 12)
+            ->assertJsonPath('data.messages.1.reply_to_id', $question)
+            // A voice is not proof of anything.
+            ->assertJsonCount(0, 'data.documents')
+            ->json('data.messages.1');
+        $this->assertArrayNotHasKey('voice_path', $message);
+
+        $url = "/api/v1/campaigns/{$this->campaign->id}/messages/{$message['id']}/voice";
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'audio/mp4');
+        $this->assertDatabaseMissing('audit_logs', ['action' => 'campaign.voice_played']);
+
+        Sanctum::actingAs($this->admin);
+        $this->get($url)->assertOk();
+        $this->assertDatabaseHas('audit_logs', ['action' => 'campaign.voice_played', 'user_id' => $this->admin->id]);
+
+        Sanctum::actingAs(User::factory()->seeker()->create());
+        $this->getJson($url)->assertForbidden();
+        $this->app['auth']->forgetGuards();
+        $this->getJson($url)->assertUnauthorized();
+    }
+
+    #[Test]
+    public function the_council_can_ask_by_voice(): void
+    {
+        Sanctum::actingAs($this->admin);
+        $message = $this->post("/api/v1/admin/campaigns/{$this->campaign->id}/messages",
+            ['voice' => $this->sound('mp3'), 'voice_seconds' => 5, 'needs_answer' => '1'], ['Accept' => 'application/json'])
+            ->assertOk()
+            ->assertJsonPath('data.status', 'needs_info')
+            ->assertJsonPath('data.messages.0.body', null)
+            ->json('data.messages.0.id');
+
+        // It belongs to this request only.
+        $other = Campaign::factory()->create(['owner_id' => $this->owner->id, 'status' => 'pending']);
+        Sanctum::actingAs($this->owner);
+        $this->getJson("/api/v1/campaigns/{$other->id}/messages/{$message}/voice")->assertNotFound();
+        $this->get("/api/v1/campaigns/{$this->campaign->id}/messages/{$message}/voice")->assertOk()->assertHeader('Content-Type', 'audio/mpeg');
+    }
+
+    #[Test]
+    public function bad_voice_messages_are_refused(): void
+    {
+        $this->reply(['voice' => UploadedFile::fake()->image('x.jpg'), 'voice_seconds' => 5])->assertUnprocessable();
+        $this->reply(['voice' => $this->sound(), 'voice_seconds' => 900])->assertUnprocessable();
+        $this->reply(['voice' => $this->sound()])->assertUnprocessable();
+        $this->reply([])->assertUnprocessable();
+
+        $this->campaign->update(['status' => 'rejected']);
+        $this->reply(['voice' => $this->sound(), 'voice_seconds' => 5])->assertUnprocessable();
+        $this->assertSame([], Storage::disk('local')->allFiles('campaign-voices'));
+    }
 }

@@ -8,6 +8,7 @@ use App\Http\Resources\CampaignResource;
 use App\Http\Resources\CampaignReviewResource;
 use App\Models\Campaign;
 use App\Models\CampaignDocument;
+use App\Support\VoiceNote;
 use App\Services\CampaignApprovalService;
 use App\Services\CampaignMessageService;
 use Illuminate\Http\Request;
@@ -63,14 +64,16 @@ class CampaignAdminController extends Controller
     {
         $this->authorize('moderate', Campaign::class);
         $data = $request->validate([
-            'body' => ['required', 'string', 'min:2', 'max:1000'],
+            'body' => ['nullable', 'required_without:voice', 'string', 'min:2', 'max:1000'],
             'needs_answer' => ['required', 'boolean'],
             'document_type' => ['nullable', 'prohibited_unless:needs_answer,true', Rule::in(CampaignDocument::TYPES)],
-        ]);
+        ] + VoiceNote::rules(), VoiceNote::messages());
+        $body = $data['body'] ?? null;
+        $voice = isset($data['voice']) ? ['file' => $data['voice'], 'seconds' => (int) $data['voice_seconds']] : null;
 
         return $this->review($data['needs_answer']
-            ? $this->messages->ask($campaign, $request->user(), $data['body'], $data['document_type'] ?? null)
-            : $this->messages->tell($campaign, $request->user(), $data['body']));
+            ? $this->messages->ask($campaign, $request->user(), $body, $data['document_type'] ?? null, $voice)
+            : $this->messages->tell($campaign, $request->user(), $body, $voice));
     }
 
     public function approve(Request $request, Campaign $campaign): CampaignReviewResource

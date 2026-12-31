@@ -108,6 +108,7 @@ Route::prefix('v1')->group(function () {
             ->middleware('throttle:uploads')->name('campaigns.messages.store');
         Route::post('campaigns/{campaign}/messages/read', [CampaignMessageController::class, 'read'])->name('campaigns.messages.read');
         Route::scopeBindings()->group(function () {
+            Route::get('campaigns/{campaign}/messages/{message}/voice', [CampaignMessageController::class, 'voice'])->name('campaigns.messages.voice');
             Route::get('campaigns/{campaign}/documents/{document}', [CampaignDocumentController::class, 'show'])->name('campaigns.documents.show');
             Route::delete('campaigns/{campaign}/documents/{document}', [CampaignDocumentController::class, 'destroy'])->name('campaigns.documents.destroy');
         });

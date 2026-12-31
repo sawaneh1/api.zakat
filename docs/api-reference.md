@@ -545,14 +545,20 @@ Body: `message` (the owner reads it). `pending` or `verified` → `needs_info`.
 Same as a message below with `needs_answer: true`.
 
 ### `POST /admin/campaigns/{id}/messages`  🛡️
-Body: `body`, `needs_answer` (bool), optional `document_type` (the paper you want; only with a question).
+Body: `body` and/or a voice message (`voice` + `voice_seconds`, multipart), `needs_answer` (bool), optional `document_type` (the paper you want; only with a question).
 A question moves the request to `needs_info`; a plain message changes nothing.
 **422** once the request is approved or rejected.
 
 ### `POST /campaigns/{id}/messages`  🔒 owner only
-Multipart: `body` and/or `file` (+ `type`), optional `reply_to_id` (a question; default is the oldest open one).
+Multipart: `body`, `file` (+ `type`) and/or `voice` (+ `voice_seconds`), optional `reply_to_id` (a question; default is the oldest open one).
 When every question has an answer the request returns to `pending` by itself.
 Files join the request's documents, so they are refused after the check.
+
+A voice message is an M4A or MP3 of at most 3 minutes and 4 MB. It is not a document,
+so it never counts as proof and can still be sent after the first check.
+
+### `GET /campaigns/{id}/messages/{messageId}/voice`  🔒 owner or admin
+The sound itself. Never cached; each time an admin opens one it is written to the audit log.
 
 ### `POST /campaigns/{id}/messages/read`  🔒 owner or admin
 Marks what the other side wrote as seen. **204**. Lists carry `has_unread`.

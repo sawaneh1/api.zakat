@@ -19,13 +19,17 @@ class CampaignMessage extends Model
     protected $fillable = [
         'campaign_id', 'user_id', 'from_admin', 'body', 'document_type', 'document_id',
         'needs_answer', 'answered_at', 'reply_to_id', 'read_at',
+        'voice_path', 'voice_mime', 'voice_seconds',
     ];
+
+    protected $hidden = ['voice_path'];
 
     protected function casts(): array
     {
         return [
             'from_admin' => 'boolean',
             'needs_answer' => 'boolean',
+            'voice_seconds' => 'integer',
             'answered_at' => 'datetime',
             'read_at' => 'datetime',
             'created_at' => 'datetime',
